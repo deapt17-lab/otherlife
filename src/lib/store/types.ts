@@ -1,0 +1,81 @@
+import type { FreeIdentity } from "../schemas";
+import type {
+  GenerationLogRecord, LifeRecord, NewProfile, PremiumStatus, ProductId,
+  ProfileRecord, PurchaseRecord, UserRecord,
+} from "../types";
+
+export interface AdminStats {
+  users: number;
+  usersWithEmail: number;
+  lives: number;
+  premiumLives: number;
+  purchasesPaid: number;
+  revenueByCurrency: Record<string, number>;
+  aiCostUsdTotal: number;
+  aiCostUsdToday: number;
+  generationErrors: number;
+  livesByUniverse: Record<string, number>;
+  recentPurchases: PurchaseRecord[];
+  recentLogs: GenerationLogRecord[];
+}
+
+/**
+ * Persistence boundary. All authorisation decisions are made in the service
+ * layer before these methods are called; implementations must therefore only
+ * ever be used server-side (the Supabase one uses the service-role key).
+ */
+export interface Repository {
+  // users
+  createUser(): Promise<UserRecord>;
+  getUser(id: string): Promise<UserRecord | null>;
+  getUserByEmail(email: string): Promise<UserRecord | null>;
+  setUserEmail(id: string, email: string): Promise<void>;
+  addCredits(userId: string, delta: number): Promise<void>;
+  /** Atomically consume one credit. Returns false when none are available. */
+  consumeCredit(userId: string): Promise<boolean>;
+  /** Move everything owned by `fromId` to `toId` and delete `fromId`. */
+  mergeUsers(fromId: string, toId: string): Promise<void>;
+  /** Delete personal data. Purchases are retained (anonymised) for accounting. */
+  deleteUserData(userId: string): Promise<void>;
+
+  // profiles
+  createProfile(p: NewProfile): Promise<ProfileRecord>;
+  getProfile(id: string): Promise<ProfileRecord | null>;
+  clearProfilePhoto(id: string): Promise<void>;
+  listProfilesWithPhotosBefore(iso: string): Promise<ProfileRecord[]>;
+
+  // lives
+  createLife(input: { userId: string; profileId: string; universeId: string; identity: FreeIdentity }): Promise<LifeRecord>;
+  getLife(id: string): Promise<LifeRecord | null>;
+  listLivesByUser(userId: string): Promise<LifeRecord[]>;
+  countLivesByUserSince(userId: string, iso: string): Promise<number>;
+  updateLife(id: string, patch: Partial<Pick<LifeRecord, "premium" | "premium_status" | "portrait_url" | "current_state">>): Promise<void>;
+  /** Compare-and-set on premium_status. Returns true if this caller won. */
+  transitionPremiumStatus(id: string, from: PremiumStatus[], to: PremiumStatus): Promise<boolean>;
+
+  // purchases
+  createPurchase(p: Omit<PurchaseRecord, "id" | "created_at">): Promise<PurchaseRecord>;
+  getPurchaseBySession(sessionId: string): Promise<PurchaseRecord | null>;
+  /** Atomically move pending -> paid. Returns the record only for the caller that won. */
+  markPurchasePaid(sessionId: string, paymentId: string | null): Promise<PurchaseRecord | null>;
+  setPurchaseStatus(sessionId: string, status: PurchaseRecord["status"]): Promise<void>;
+
+  // generation logs / cost control
+  logGeneration(log: Omit<GenerationLogRecord, "id" | "created_at">): Promise<void>;
+  sumGenerationCostSince(iso: string, types?: GenerationLogRecord["generation_type"][]): Promise<number>;
+
+  // universes
+  getUniverseOverrides(): Promise<Record<string, { active: boolean }>>;
+  setUniverseActive(id: string, active: boolean): Promise<void>;
+
+  // binary storage
+  putPhoto(path: string, data: Buffer, contentType: string): Promise<void>;
+  getPhoto(path: string): Promise<{ data: Buffer; contentType: string } | null>;
+  deletePhoto(path: string): Promise<void>;
+  /** Stores a portrait and returns a URL the browser can load. */
+  putPortrait(path: string, data: Buffer, contentType: string): Promise<string>;
+
+  adminStats(): Promise<AdminStats>;
+}
+
+export type { ProductId };
