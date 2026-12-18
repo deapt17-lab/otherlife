@@ -36,7 +36,7 @@ export const config = {
    */
   aiProviderFree: () => str("AI_PROVIDER_FREE", str("AI_PROVIDER", "mock")) as "mock" | "anthropic",
   aiProviderPremium: () => str("AI_PROVIDER_PREMIUM", str("AI_PROVIDER", "mock")) as "mock" | "anthropic",
-  anthropicModelFree: () => str("ANTHROPIC_MODEL_FREE", "claude-opus-5-5"),
+  anthropicModelFree: () => str("ANTHROPIC_MODEL_FREE", "claude-haiku-5-5"),
   anthropicModelPremium: () => str("ANTHROPIC_MODEL_PREMIUM", "claude-opus-5-5"),
 
   imageProvider: () => str("IMAGE_PROVIDER", "mock") as "mock" | "fal",

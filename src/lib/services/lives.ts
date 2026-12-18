@@ -1,4 +1,5 @@
-import { getNarrativeProvider } from "../ai";
+import { getNarrativeProvider, type NarrativeProvider } from "../ai";
+import { MockNarrativeProvider } from "../ai/mock";
 import { NarrativeRefusalError } from "../ai/anthropic";
 import { config } from "../env";
 import { canStartPremiumGeneration, canViewPremium, isOwner } from "../entitlements";
@@ -28,19 +29,47 @@ export async function isUniverseActive(id: string): Promise<boolean> {
   return overrides[id]?.active ?? true;
 }
 
-/** Throws when today's spend on free generations has hit the configured cap. */
-export async function assertFreeBudget() {
+/** True while today's spend on free generations is under the configured cap. */
+export async function hasFreeBudget(): Promise<boolean> {
   const spent = await getRepository().sumGenerationCostSince(startOfTodayIso(), ["free_identity"]);
-  if (spent >= config.aiDailyBudgetUsd()) {
-    throw new ServiceError("The multiverse is busy right now. Please try again a little later.", 503, "budget_exhausted");
-  }
+  return spent < config.aiDailyBudgetUsd();
 }
+
+const templateEngine = new MockNarrativeProvider();
 
 function friendlyAiError(e: unknown): ServiceError {
   console.error("[generation] failed:", e instanceof Error ? `${e.name}: ${e.message}` : e);
   if (e instanceof NarrativeRefusalError) return new ServiceError(e.message, 422, "refused");
   if (e instanceof AiOutputValidationError) return new ServiceError("The story came out garbled. Please try again.", 502, "invalid_output");
   return new ServiceError("We couldn't reach the other side. Please try again.", 502, "generation_failed");
+}
+
+/** Runs one free-identity generation and logs it; returns undefined on failure. */
+async function tryFreeIdentity(
+  provider: NarrativeProvider,
+  ctx: Parameters<NarrativeProvider["generateFreeIdentity"]>[0],
+  userId: string,
+): Promise<FreeIdentity | undefined> {
+  const repo = getRepository();
+  const started = Date.now();
+  try {
+    const { data, usage } = await provider.generateFreeIdentity(ctx);
+    const identity = validateFreeIdentity(data);
+    await repo.logGeneration({
+      life_id: null, user_id: userId, provider: usage.provider, model: usage.model, generation_type: "free_identity",
+      input_tokens: usage.inputTokens, output_tokens: usage.outputTokens, estimated_cost_usd: usage.costUsd,
+      processing_ms: Date.now() - started, status: "success", error: null,
+    });
+    return identity;
+  } catch (e) {
+    console.error(`[generation] free identity via ${provider.name} failed:`, e instanceof Error ? `${e.name}: ${e.message}` : e);
+    await repo.logGeneration({
+      life_id: null, user_id: userId, provider: provider.name, model: "-", generation_type: "free_identity",
+      input_tokens: 0, output_tokens: 0, estimated_cost_usd: 0, processing_ms: Date.now() - started,
+      status: "error", error: e instanceof Error ? e.message.slice(0, 500) : "unknown",
+    });
+    return undefined;
+  }
 }
 
 export async function createFreeLife(input: {
@@ -61,27 +90,15 @@ export async function createFreeLife(input: {
   if (todays >= config.maxFreeLivesPerUserPerDay()) {
     throw new ServiceError("You've explored a lot of lives today. Come back tomorrow for more.", 429, "user_daily_limit");
   }
-  await assertFreeBudget();
-
-  const provider = getNarrativeProvider("free");
-  const started = Date.now();
-  let identity: FreeIdentity;
-  try {
-    const { data, usage } = await provider.generateFreeIdentity({ universe, profile: input.profile, seed: randomToken(6) });
-    identity = validateFreeIdentity(data);
-    await repo.logGeneration({
-      life_id: null, user_id: input.user.id, provider: usage.provider, model: usage.model, generation_type: "free_identity",
-      input_tokens: usage.inputTokens, output_tokens: usage.outputTokens, estimated_cost_usd: usage.costUsd,
-      processing_ms: Date.now() - started, status: "success", error: null,
-    });
-  } catch (e) {
-    await repo.logGeneration({
-      life_id: null, user_id: input.user.id, provider: provider.name, model: "-", generation_type: "free_identity",
-      input_tokens: 0, output_tokens: 0, estimated_cost_usd: 0, processing_ms: Date.now() - started,
-      status: "error", error: e instanceof Error ? e.message.slice(0, 500) : "unknown",
-    });
-    throw friendlyAiError(e);
-  }
+  // The free tier must always produce a life: when the AI engine is over
+  // today's budget or fails, fall back to the template engine (which is free).
+  const configured = getNarrativeProvider("free");
+  const useAi = configured.name !== templateEngine.name && (await hasFreeBudget());
+  const ctx = { universe, profile: input.profile, seed: randomToken(6) };
+  let identity: FreeIdentity | undefined;
+  if (useAi) identity = await tryFreeIdentity(configured, ctx, input.user.id);
+  identity ??= await tryFreeIdentity(templateEngine, ctx, input.user.id);
+  if (!identity) throw friendlyAiError(new Error("Template engine failed"));
 
   let photoPath: string | null = null;
   if (input.photo && input.photoConsent) {

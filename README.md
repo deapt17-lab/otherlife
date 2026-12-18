@@ -67,7 +67,7 @@ Browser (Next.js App Router, React, Tailwind)  ──►  Route handlers (/api/*
   - The free tier makes one short structured call at `effort: low`.
   - Premium narrative and portrait generation run only after payment.
   - Defences in front of the free tier:
-    - a daily USD budget (`AI_DAILY_BUDGET_USD`)
+    - a daily USD budget (`AI_DAILY_BUDGET_USD`) on free generations; past it, and whenever the AI call fails, free lives come from the template engine instead, so visitors always get a result
     - a per-user daily cap
     - per-IP rate limits
     - a honeypot field
@@ -163,7 +163,8 @@ See `.env.example`. The important ones are:
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | | Server-only; never expose the service key |
 | `AI_PROVIDER` | `mock` | `anthropic` + `ANTHROPIC_API_KEY`; sets both tiers |
 | `AI_PROVIDER_FREE` / `AI_PROVIDER_PREMIUM` | inherit `AI_PROVIDER` | Per-tier override. `FREE=mock`, `PREMIUM=anthropic` = AI is only paid for after a sale |
-| `ANTHROPIC_MODEL_FREE` / `_PREMIUM` | `claude-opus-5-5` | Swap the free tier to a cheaper model if your unit economics need it |
+| `ANTHROPIC_MODEL_FREE` | `claude-haiku-5-5` | Model for free identities (about US$0.001 each) |
+| `ANTHROPIC_MODEL_PREMIUM` | `claude-opus-5-5` | Model for paid dossiers |
 | `IMAGE_PROVIDER` | `mock` | `fal` + `FAL_KEY` (+ optional `FAL_REFERENCE_MODEL` for photo-referenced portraits) |
 | `PAYMENTS_PROVIDER` | `mock` | `stripe` + `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
 | `RESEND_API_KEY`, `EMAIL_FROM` | | Magic-link email; links are shown on screen in dev without it |

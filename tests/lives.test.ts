@@ -35,15 +35,29 @@ describe("free generation", () => {
       .rejects.toMatchObject({ code: "moderation" });
   });
 
-  it("stops free generations once the daily AI budget is spent", async () => {
+  it("uses the template engine once the daily AI budget is spent, without calling the AI", async () => {
+    let aiCalls = 0;
+    setNarrativeProvider({ name: "anthropic", generateFreeIdentity: async () => { aiCalls++; throw new Error("should not be called"); }, generatePremiumDossier: async () => { throw new Error(); } });
     await repo.logGeneration({ life_id: null, user_id: null, provider: "x", model: "x", generation_type: "free_identity", input_tokens: 0, output_tokens: 0, estimated_cost_usd: 10_000, processing_ms: 0, status: "success", error: null });
-    await expect(newLife()).rejects.toMatchObject({ code: "budget_exhausted" });
+    const { life } = await newLife();
+    expect(life.free_identity.characterName).toContain("Daniel");
+    expect(aiCalls).toBe(0);
   });
 
-  it("maps invalid model output to a safe error and logs it", async () => {
-    setNarrativeProvider({ name: "bad", generateFreeIdentity: async () => ({ data: { nope: true }, usage: { provider: "bad", model: "m", inputTokens: 1, outputTokens: 1, costUsd: 0 } }), generatePremiumDossier: async () => { throw new Error(); } });
-    await expect(newLife()).rejects.toMatchObject({ code: "invalid_output", status: 502 });
-    expect((await repo.adminStats()).generationErrors).toBe(1);
+  it("falls back to the template engine when the AI returns invalid output, and logs the failure", async () => {
+    setNarrativeProvider({ name: "anthropic", generateFreeIdentity: async () => ({ data: { nope: true }, usage: { provider: "anthropic", model: "m", inputTokens: 1, outputTokens: 1, costUsd: 0 } }), generatePremiumDossier: async () => { throw new Error(); } });
+    const { life } = await newLife();
+    expect(life.free_identity.characterName).toContain("Daniel");
+    const stats = await repo.adminStats();
+    expect(stats.generationErrors).toBe(1);
+    expect(stats.recentLogs.map((l) => `${l.provider}:${l.status}`)).toEqual(expect.arrayContaining(["anthropic:error", "mock:success"]));
+  });
+
+  it("falls back to the template engine when the AI call fails outright", async () => {
+    setNarrativeProvider({ name: "anthropic", generateFreeIdentity: async () => { throw new Error("529 overloaded"); }, generatePremiumDossier: async () => { throw new Error(); } });
+    const { life } = await newLife();
+    expect(life.premium_status).toBe("locked");
+    expect(life.free_identity.characterName).toContain("Daniel");
   });
 
   it("stores consented photos privately and deletes them after the portrait is made", async () => {

@@ -12,10 +12,13 @@ export class NarrativeRefusalError extends Error {
   }
 }
 
+/** Models that accept the server-side refusal fallback (Haiku does not). */
+const SUPPORTS_SERVER_FALLBACK = /^claude-(fable|mythos|opus-5|sonnet-5-5)/;
+
 /**
- * Claude-backed narrative engine using structured outputs. Server-side
- * fallbacks are enabled so a safety-classifier refusal is retried on a
- * fallback model inside the same request.
+ * Claude-backed narrative engine using structured outputs. On models that
+ * support it, server-side fallbacks are enabled so a safety-classifier refusal
+ * is retried on a fallback model inside the same request.
  */
 export class AnthropicNarrativeProvider implements NarrativeProvider {
   readonly name = "anthropic";
@@ -27,11 +30,13 @@ export class AnthropicNarrativeProvider implements NarrativeProvider {
   }
 
   private async run<T>(model: string, effort: "low" | "medium", maxTokens: number, prompt: string, schema: Parameters<typeof betaZodOutputFormat>[0]) {
+    const fallback = SUPPORTS_SERVER_FALLBACK.test(model)
+      ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
+      : {};
     const response = await this.client.beta.messages.parse({
       model,
       max_tokens: maxTokens,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      ...fallback,
       system: NARRATIVE_SYSTEM_PROMPT,
       output_config: { effort, format: betaZodOutputFormat(schema) },
       messages: [{ role: "user", content: prompt }],
