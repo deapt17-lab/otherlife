@@ -114,14 +114,14 @@ export function Dossier({ initial, credits, hasEmail }: { initial: LifeView; cre
         for (let i = 0; i < 10; i++) {
           const r = await fetch("/api/checkout/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId }) });
           const j = await r.json().catch(() => ({}));
-          if (j.status === "paid") break;
+          if (j.status === "paid") { track("purchase_completed", { universe: life.universeId }); break; }
           await new Promise((res) => setTimeout(res, 1500));
         }
       }
       await refresh();
       router.replace(`/life/${life.id}`, { scroll: false });
     })();
-  }, [search, refresh, router, life.id]);
+  }, [search, refresh, router, life.id, life.universeId]);
 
   // Paid but not generated → generate. Generating elsewhere → poll.
   useEffect(() => {

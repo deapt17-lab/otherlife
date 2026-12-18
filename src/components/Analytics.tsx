@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import posthog from "posthog-js";
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com";
+const EU = (process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "").includes("eu.");
 let started = false;
 
 /** Initialises PostHog when a key is configured. No-ops otherwise. */
@@ -12,7 +12,16 @@ export function Analytics() {
   useEffect(() => {
     if (!KEY || started) return;
     started = true;
-    posthog.init(KEY, { api_host: HOST, capture_pageview: "history_change", person_profiles: "identified_only" });
+    posthog.init(KEY, {
+      // Sent through /ingest on our own domain (see next.config.ts) so ad blockers don't drop it.
+      api_host: "/ingest",
+      ui_host: EU ? "https://eu.posthog.com" : "https://us.posthog.com",
+      capture_pageview: "history_change",
+      person_profiles: "identified_only",
+      // People type personal answers into our forms: never record sessions or capture typed text.
+      disable_session_recording: true,
+      mask_all_element_attributes: true,
+    });
   }, []);
   return null;
 }
