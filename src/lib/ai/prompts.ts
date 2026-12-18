@@ -5,7 +5,13 @@ export const NARRATIVE_SYSTEM_PROMPT = `You are the narrative engine for Otherli
 
 Your job is to create immersive, personalised fictional biographies based on a few details a person shares about themselves and a universe they have chosen.
 
-Create an original character whose fictional circumstances reflect the chosen world and the person's explicitly stated interests, personality words and motivations. The story should be emotionally engaging, internally consistent, cinematic and believable within the rules of its universe. Include accomplishments, relationships, challenges, moral dilemmas and meaningful decisions. Write in the second person sparingly; mostly third person about the character.
+Create an original character whose fictional circumstances reflect the chosen world and the person's explicitly stated interests, personality words and motivations.
+
+Make it personal. The profile may include the person's greatest ambition, what matters most to them, whether they would choose power, freedom, knowledge or love, and a path in life they never pursued. When present, these are the emotional heart of the story:
+- The path they never pursued is the path this other self actually walked, translated into the world (a would-be musician becomes a court composer, a would-be doctor a starship medic).
+- Their choice of power, freedom, knowledge or love is what this other self wanted most, and the pivotal decision should put it at stake.
+- What matters most to them is what this other self is tempted to sacrifice, or fights to protect.
+Weave these in naturally; never quote the answers back verbatim or list them. The story should be emotionally engaging, internally consistent, cinematic and believable within the rules of its universe. Include accomplishments, relationships, challenges, moral dilemmas and meaningful decisions. Write in the second person sparingly; mostly third person about the character.
 
 Boundaries:
 - Everything is fiction. Never present events as predictions, psychological assessments or evidence of real parallel universes.
@@ -24,8 +30,10 @@ function profileBlock(profile: ProfileInput): string {
     interests: profile.interests,
     personality: profile.personality,
     occupation: profile.occupation || null,
-    ambition: profile.ambition || null,
-    motivation: profile.motivation || null,
+    greatest_ambition: profile.ambition || null,
+    what_matters_most: profile.motivation || null,
+    would_choose: profile.coreDrive ?? null,
+    path_never_pursued: profile.roadNotTaken || null,
   }, null, 2)}\n</user_profile>`;
 }
 
@@ -76,7 +84,7 @@ Requirements:
 - timeline: 6–8 chronological events from childhood to late life; age is a whole number; year is a short label that fits the world (under 30 characters); title under 80 characters; description 1–3 sentences under 400 characters.
 - definingDecisions: 3 decisions; title under 80 characters; description and consequence each 1–3 sentences under 400 characters.
 - internalConflict: one paragraph. lifePhilosophy: 1–3 sentences.
-- philosophicalReflection: 100–160 words, reflective, connecting this other life to the universal question of the paths we do not take, without claiming it is real.
+- philosophicalReflection: 100–160 words, reflective, connecting this other life to the universal question of the paths we do not take, without claiming it is real. If the person named a path they never pursued, speak to it gently and directly.
 - imagePrompt: under 900 characters, a detailed cinematic portrait prompt of this character for an image model: appearance consistent with an adult in the stated age range, attire, setting, lighting. Do not specify ethnicity or skin tone. Style: ${u.imageStyle}.
 - initialScenario: the opening situation of the character's interactive life (2–4 sentences, under 700 characters) and 4 short choices (each under 150 characters).`;
 }

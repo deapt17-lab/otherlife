@@ -14,6 +14,16 @@ describe("profile input validation", () => {
     expect(p.ambition).not.toContain("`");
   });
 
+  it("accepts the personal questions and rejects unknown core drives", () => {
+    const p = ProfileInputSchema.parse({ ...profile, coreDrive: "Love", roadNotTaken: "  studying <medicine> " });
+    expect(p.coreDrive).toBe("Love");
+    expect(p.roadNotTaken).toBe("studying medicine");
+    expect(ProfileInputSchema.safeParse({ ...profile, coreDrive: "Money" }).success).toBe(false);
+    const minimal = ProfileInputSchema.parse({ firstName: "Ana", ageRange: "18-24", interests: ["Art"] });
+    expect(minimal.coreDrive).toBeUndefined();
+    expect(minimal.roadNotTaken).toBe("");
+  });
+
   it("rejects unknown interests and too many selections", () => {
     expect(ProfileInputSchema.safeParse({ ...profile, interests: ["Hacking"] }).success).toBe(false);
     expect(ProfileInputSchema.safeParse({ ...profile, interests: ["Art", "Music", "Food", "Love", "Sport", "Travel"] }).success).toBe(false);
@@ -85,5 +95,29 @@ describe("structured AI output validation", () => {
     const a = await mock.generateFreeIdentity({ universe: UNIVERSES[0], profile, seed: "s1" });
     const b = await mock.generateFreeIdentity({ universe: UNIVERSES[0], profile, seed: "s1" });
     expect(a.data).toEqual(b.data);
+  });
+});
+
+describe("personal answers shape the story", () => {
+  it("passes them to the AI as data and weaves them into template lives", async () => {
+    const { freeIdentityPrompt } = await import("@/lib/ai/prompts");
+    const prompt = freeIdentityPrompt(UNIVERSES[0], profile, "s");
+    expect(prompt).toContain('"would_choose": "Freedom"');
+    expect(prompt).toContain('"path_never_pursued": "becoming a musician"');
+    const mock = new MockNarrativeProvider();
+    const free = validateFreeIdentity((await mock.generateFreeIdentity({ universe: UNIVERSES[0], profile, seed: "t" })).data);
+    expect(free.shortBiography).toContain("becoming a musician");
+    expect(free.shortBiography).toContain("freedom");
+  });
+});
+
+describe("public example dossier", () => {
+  it("passes the same validation as generated dossiers, with nothing trimmed", async () => {
+    const { EXAMPLE_DOSSIER, EXAMPLE_IDENTITY } = await import("@/lib/example");
+    expect(validateFreeIdentity(EXAMPLE_IDENTITY)).toEqual(EXAMPLE_IDENTITY);
+    const dossier = validatePremiumDossier(EXAMPLE_DOSSIER);
+    expect(dossier.fullBiography).toEqual(EXAMPLE_DOSSIER.fullBiography);
+    expect(dossier.timeline).toEqual(EXAMPLE_DOSSIER.timeline);
+    expect(dossier.philosophicalReflection).toBe(EXAMPLE_DOSSIER.philosophicalReflection);
   });
 });

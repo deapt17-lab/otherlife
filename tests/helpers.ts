@@ -23,5 +23,7 @@ export const profile: ProfileInput = {
   personality: ["Strategic", "Ambitious"],
   occupation: "Consultant",
   ambition: "to build something that outlasts me",
+  coreDrive: "Freedom",
+  roadNotTaken: "becoming a musician",
   motivation: "freedom",
 };

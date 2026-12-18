@@ -79,7 +79,8 @@ export class MemoryRepository implements Repository {
     const r: ProfileRecord = {
       id: randomUUID(), user_id: p.userId, first_name: p.firstName, age_range: p.ageRange,
       interests: p.interests, personality: p.personality, occupation: p.occupation, ambition: p.ambition,
-      motivation: p.motivation, consent_status: p.consent ? "photo_consented" : "none", photo_path: p.photoPath,
+      motivation: p.motivation, core_drive: p.coreDrive ?? "", road_not_taken: p.roadNotTaken,
+      consent_status: p.consent ? "photo_consented" : "none", photo_path: p.photoPath,
       created_at: now(),
     };
     this.s.profiles[r.id] = r; this.save(); return clone(r);

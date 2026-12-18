@@ -4,10 +4,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { track } from "@/components/Analytics";
 import { UniverseArt } from "@/components/UniverseCard";
-import { AGE_RANGES, INTEREST_OPTIONS, PERSONALITY_OPTIONS, ProfileInputSchema } from "@/lib/schemas";
+import { AGE_RANGES, CORE_DRIVES, INTEREST_OPTIONS, PERSONALITY_OPTIONS, ProfileInputSchema } from "@/lib/schemas";
 import { UNIVERSES, getUniverse } from "@/lib/universes";
 
 export const PENDING_KEY = "otherlife:pending";
+
+const DRIVE_DETAILS: Record<(typeof CORE_DRIVES)[number], { glyph: string; line: string }> = {
+  Power: { glyph: "♛", line: "To shape the world" },
+  Freedom: { glyph: "➶", line: "To answer to no one" },
+  Knowledge: { glyph: "✶", line: "To understand everything" },
+  Love: { glyph: "❦", line: "To be truly known" },
+};
 
 function toggle<T>(list: T[], v: T, max: number): T[] {
   return list.includes(v) ? list.filter((x) => x !== v) : list.length >= max ? list : [...list, v];
@@ -36,6 +43,9 @@ export function CreateForm() {
   const [occupation, setOccupation] = useState("");
   const [ambition, setAmbition] = useState("");
   const [motivation, setMotivation] = useState("");
+  const [coreDrive, setCoreDrive] = useState<(typeof CORE_DRIVES)[number] | undefined>();
+  const [roadNotTaken, setRoadNotTaken] = useState("");
+  const surprised = params.get("surprise") === "1";
   const [more, setMore] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
   const [photoConsent, setPhotoConsent] = useState(false);
@@ -47,18 +57,23 @@ export function CreateForm() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    const parsed = ProfileInputSchema.safeParse({ firstName, ageRange, interests, personality, occupation, ambition, motivation });
+    const parsed = ProfileInputSchema.safeParse({ firstName, ageRange, interests, personality, occupation, ambition, motivation, coreDrive, roadNotTaken });
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Please check your answers"); return; }
     if (photo && !photoConsent) { setError("Please confirm you have permission to use this photo, or remove it."); return; }
     sessionStorage.setItem(PENDING_KEY, JSON.stringify({ universeId, profile: parsed.data, photo: photo ?? undefined, photoConsent, website }));
-    track("questionnaire_completed", { universeId, hasPhoto: !!photo });
+    track("questionnaire_completed", { universeId, hasPhoto: !!photo, surprised, coreDrive: coreDrive ?? null, answeredPersonal: [ambition, motivation, roadNotTaken].filter(Boolean).length });
     router.push("/generate");
   }
 
   return (
     <form onSubmit={submit} className="space-y-9">
       <div>
-        <p className="eyebrow">Step 2 of 2 · about 30 seconds</p>
+        {surprised && (
+          <p className="reveal mb-5 rounded-2xl border border-lavender/30 bg-cosmic/15 px-4 py-3 text-sm text-offwhite/85">
+            ✦ The universe has chosen <span className="font-semibold text-offwhite">{universe.name}</span> for you.
+          </p>
+        )}
+        <p className="eyebrow">Step 2 of 2 · under a minute</p>
         <h1 className="mt-3 font-display text-5xl">Who are you, here?</h1>
         <p className="mt-3 text-offwhite/65">A few details shape who you became over there. Only what you choose to share is used.</p>
       </div>
@@ -98,21 +113,48 @@ export function CreateForm() {
         </div>
       </fieldset>
 
+      <div className="space-y-6 rounded-3xl border border-lavender/25 bg-gradient-to-b from-cosmic/15 to-transparent p-5 sm:p-7">
+        <div>
+          <p className="eyebrow">Make it personal</p>
+          <p className="mt-2 text-sm text-offwhite/60">Optional, but these are what make your other life feel like yours.</p>
+        </div>
+
+        <fieldset>
+          <legend className="mb-3 font-display text-2xl">If you could only choose one…</legend>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {CORE_DRIVES.map((d) => (
+              <button type="button" key={d} aria-pressed={coreDrive === d} onClick={() => setCoreDrive(coreDrive === d ? undefined : d)}
+                className="rounded-2xl border border-lavender/20 bg-midnight/40 p-4 text-left transition hover:border-lavender/60 aria-pressed:border-lavender aria-pressed:bg-cosmic/30 aria-pressed:shadow-[0_0_30px_-8px_rgba(183,161,237,0.8)]">
+                <span aria-hidden className="block h-8 font-display text-3xl leading-8 text-lavender">{DRIVE_DETAILS[d].glyph}</span>
+                <span className="mt-2 block font-display text-xl">{d}</span>
+                <span className="block text-xs text-offwhite/55">{DRIVE_DETAILS[d].line}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <label className="block">
+          <span className="mb-2 block font-display text-2xl">What is your greatest ambition?</span>
+          <input className="field" value={ambition} onChange={(e) => setAmbition(e.target.value)} maxLength={160} placeholder="e.g. to build something that outlasts me" />
+        </label>
+        <label className="block">
+          <span className="mb-2 block font-display text-2xl">What matters most to you?</span>
+          <input className="field" value={motivation} onChange={(e) => setMotivation(e.target.value)} maxLength={160} placeholder="e.g. my family, my independence, telling the truth" />
+        </label>
+        <label className="block">
+          <span className="mb-2 block font-display text-2xl">What is one path in life you never pursued?</span>
+          <input className="field" value={roadNotTaken} onChange={(e) => setRoadNotTaken(e.target.value)} maxLength={160} placeholder="e.g. becoming a musician, moving overseas, studying medicine" />
+          <span className="mt-2 block text-xs text-offwhite/45">Your other self might have taken it.</span>
+        </label>
+      </div>
+
       {!more ? (
-        <button type="button" className="text-sm text-lavender hover:text-offwhite" onClick={() => setMore(true)}>+ Add ambitions, occupation or a photo (optional)</button>
+        <button type="button" className="text-sm text-lavender hover:text-offwhite" onClick={() => setMore(true)}>+ Add your occupation or a photo (optional)</button>
       ) : (
         <div className="space-y-6">
           <label className="block">
             <span className="mb-2 block text-sm text-offwhite/80">Occupation</span>
             <input className="field" value={occupation} onChange={(e) => setOccupation(e.target.value)} maxLength={60} placeholder="What you do in this life" />
-          </label>
-          <label className="block">
-            <span className="mb-2 block text-sm text-offwhite/80">A personal ambition</span>
-            <input className="field" value={ambition} onChange={(e) => setAmbition(e.target.value)} maxLength={160} placeholder="e.g. to build something that outlasts me" />
-          </label>
-          <label className="block">
-            <span className="mb-2 block text-sm text-offwhite/80">What motivates you most?</span>
-            <input className="field" value={motivation} onChange={(e) => setMotivation(e.target.value)} maxLength={160} placeholder="e.g. freedom, family, recognition" />
           </label>
           <div className="glass rounded-2xl p-5">
             <p className="text-sm text-offwhite/80">Photo for your cinematic portrait <span className="text-offwhite/45">(optional, premium)</span></p>

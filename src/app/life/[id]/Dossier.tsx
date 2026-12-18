@@ -6,21 +6,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/components/Analytics";
 import { Portal } from "@/components/Portal";
 import { SaveEmail } from "@/components/SaveEmail";
+import { IdentityFacts, PremiumSections, Section } from "@/components/DossierSections";
 import { ShareActions } from "@/components/ShareActions";
 import { UniverseArt } from "@/components/UniverseCard";
 import { PRODUCTS, formatPrice } from "@/lib/payments/products";
 import type { LifeView } from "@/lib/services/lives";
 import { getUniverse } from "@/lib/universes";
-
-function Section({ eyebrow, title, children, delay = "" }: { eyebrow: string; title?: string; children: React.ReactNode; delay?: string }) {
-  return (
-    <section className={`glass reveal ${delay} rounded-3xl p-6 sm:p-8`}>
-      <p className="eyebrow">{eyebrow}</p>
-      {title && <h2 className="mt-2 font-display text-3xl">{title}</h2>}
-      <div className="mt-4">{children}</div>
-    </section>
-  );
-}
 
 function Locked({ label }: { label: string }) {
   return (
@@ -55,6 +46,7 @@ function UnlockPanel({ lifeId, credits }: { lifeId: string; credits: number }) {
       <p className="eyebrow">There is more to this life</p>
       <h2 className="mt-2 font-display text-4xl">Unlock the complete dossier</h2>
       <p className="mt-2 text-offwhite/70">Your full biography, cinematic portrait, timeline, relationships, defining decisions and a philosophical reflection on the life you never lived.</p>
+      <Link href="/example" target="_blank" className="mt-2 inline-block text-sm text-lavender hover:text-offwhite">See a complete example dossier →</Link>
       {credits > 0 && (
         <button className="btn-primary mt-6 w-full" disabled={!!busy} onClick={() => buy("premium", true)}>
           {busy === "credit" ? "Unlocking…" : `Use 1 of your ${credits} Multiverse unlocks`}
@@ -156,14 +148,7 @@ export function Dossier({ initial, credits, hasEmail }: { initial: LifeView; cre
         </div>
       </header>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[["Year", id.year], ["Location", id.location], ["Occupation", id.occupation], ["Standing", id.socialPosition]].map(([k, v]) => (
-          <div key={k} className="glass rounded-2xl p-4">
-            <p className="text-[0.65rem] uppercase tracking-[0.25em] text-lavender">{k}</p>
-            <p className="mt-1 text-sm text-offwhite/90">{v}</p>
-          </div>
-        ))}
-      </div>
+      <IdentityFacts identity={id} />
 
       <div className="mt-6 space-y-6">
         <Section eyebrow="Biography" delay={isNew ? "reveal-delay-3" : ""}>
@@ -208,65 +193,7 @@ export function Dossier({ initial, credits, hasEmail }: { initial: LifeView; cre
           </section>
         )}
 
-        {p && life.premiumStatus === "ready" && (
-          <>
-            <Section eyebrow="Personality" title="Who they became">
-              <p className="text-offwhite/85 leading-relaxed">{p.personality}</p>
-              <div className="mt-6 grid gap-6 sm:grid-cols-3">
-                <div><p className="eyebrow">Strengths</p><ul className="mt-2 space-y-1 text-offwhite/80">{p.strengths.map((s) => <li key={s}>✦ {s}</li>)}</ul></div>
-                <div><p className="eyebrow">Flaws</p><ul className="mt-2 space-y-1 text-offwhite/80">{p.flaws.map((s) => <li key={s}>✧ {s}</li>)}</ul></div>
-                <div><p className="eyebrow">Motivations</p><ul className="mt-2 space-y-1 text-offwhite/80">{p.motivations.map((s) => <li key={s}>→ {s}</li>)}</ul></div>
-              </div>
-            </Section>
-
-            <Section eyebrow="Timeline" title="A life in moments">
-              <ol className="relative ml-3 border-l border-lavender/30">
-                {p.timeline.map((t) => (
-                  <li key={`${t.age}-${t.title}`} className="mb-7 ml-6 last:mb-0">
-                    <span className="absolute -left-[7px] mt-1.5 h-3 w-3 rounded-full bg-lavender shadow-[0_0_14px_rgba(183,161,237,0.9)]" />
-                    <p className="text-xs uppercase tracking-[0.2em] text-lavender">Age {t.age} · {t.year}</p>
-                    <p className="mt-1 font-display text-2xl">{t.title}</p>
-                    <p className="text-offwhite/75">{t.description}</p>
-                  </li>
-                ))}
-              </ol>
-            </Section>
-
-            <Section eyebrow="Relationships" title="The people who shaped them">
-              <div className="grid gap-4 sm:grid-cols-2">
-                {p.relationships.map((r) => (
-                  <div key={r.name} className="rounded-2xl border border-lavender/15 p-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-lavender">{r.role}</p>
-                    <p className="mt-1 font-display text-2xl">{r.name}</p>
-                    <p className="mt-1 text-sm text-offwhite/75">{r.description}</p>
-                  </div>
-                ))}
-              </div>
-            </Section>
-
-            <Section eyebrow="Defining decisions" title="Every decision creates another story">
-              <div className="space-y-4">
-                {p.definingDecisions.map((d) => (
-                  <div key={d.title} className="rounded-2xl border border-lavender/15 p-4">
-                    <p className="font-display text-2xl">{d.title}</p>
-                    <p className="text-offwhite/80">{d.description}</p>
-                    <p className="mt-2 text-sm text-lavender">Consequence: <span className="text-offwhite/75">{d.consequence}</span></p>
-                  </div>
-                ))}
-              </div>
-            </Section>
-
-            <Section eyebrow="Internal conflict">
-              <p className="text-offwhite/85 leading-relaxed">{p.internalConflict}</p>
-              <p className="mt-6 eyebrow">Life philosophy</p>
-              <p className="mt-2 font-display text-2xl italic">{p.lifePhilosophy}</p>
-            </Section>
-
-            <Section eyebrow="Reflection" title="The life you never lived">
-              <p className="font-display text-2xl leading-relaxed text-offwhite/90">{p.philosophicalReflection}</p>
-            </Section>
-          </>
-        )}
+        {p && life.premiumStatus === "ready" && <PremiumSections dossier={p} />}
 
         {/* Share */}
         <Section eyebrow="Share your Otherlife" title="Who were they in another life?">

@@ -36,11 +36,19 @@ export class SupabaseRepository implements Repository {
   }
 
   async createProfile(p: Parameters<Repository["createProfile"]>[0]) {
-    return must(await this.db.from("user_profiles").insert({
+    const base = {
       user_id: p.userId, first_name: p.firstName, age_range: p.ageRange, interests: p.interests,
       personality: p.personality, occupation: p.occupation, ambition: p.ambition, motivation: p.motivation,
       consent_status: p.consent ? "photo_consented" : "none", photo_path: p.photoPath,
-    }).select().single()) as ProfileRecord;
+    };
+    const res = await this.db.from("user_profiles")
+      .insert({ ...base, core_drive: p.coreDrive ?? "", road_not_taken: p.roadNotTaken }).select().single();
+    // Until migration 0003 has run, the new columns don't exist: save without them.
+    if (res.error && /core_drive|road_not_taken/.test(res.error.message)) {
+      console.warn("[supabase] user_profiles is missing core_drive/road_not_taken; run supabase/migrations/0003_profile_questions.sql");
+      return must(await this.db.from("user_profiles").insert(base).select().single()) as ProfileRecord;
+    }
+    return must(res) as ProfileRecord;
   }
   async getProfile(id: string) { return must(await this.db.from("user_profiles").select().eq("id", id).maybeSingle()) as ProfileRecord | null; }
   async clearProfilePhoto(id: string) { must(await this.db.from("user_profiles").update({ photo_path: null }).eq("id", id)); }

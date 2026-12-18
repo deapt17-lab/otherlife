@@ -6,7 +6,7 @@ import { canStartPremiumGeneration, canViewPremium, isOwner } from "../entitleme
 import { getImageProvider } from "../images";
 import { screenText } from "../moderation";
 import {
-  AiOutputValidationError, validateFreeIdentity, validatePremiumDossier,
+  AiOutputValidationError, CORE_DRIVES, validateFreeIdentity, validatePremiumDossier,
   type FreeIdentity, type PremiumDossier, type ProfileInput,
 } from "../schemas";
 import { getRepository } from "../store";
@@ -83,7 +83,7 @@ export async function createFreeLife(input: {
   const universe = getUniverse(input.universeId);
   if (!universe || !(await isUniverseActive(universe.id))) throw new ServiceError("That universe is not available.", 400, "bad_universe");
 
-  const screen = screenText(input.profile.firstName, input.profile.occupation, input.profile.ambition, input.profile.motivation);
+  const screen = screenText(input.profile.firstName, input.profile.occupation, input.profile.ambition, input.profile.motivation, input.profile.roadNotTaken);
   if (!screen.ok) throw new ServiceError(screen.reason, 422, "moderation");
 
   const todays = await repo.countLivesByUserSince(input.user.id, startOfTodayIso());
@@ -136,6 +136,8 @@ export async function generatePremium(lifeId: string, userId: string): Promise<L
     interests: (profileRec?.interests ?? ["History"]) as ProfileInput["interests"],
     personality: (profileRec?.personality ?? []) as ProfileInput["personality"],
     occupation: profileRec?.occupation ?? "", ambition: profileRec?.ambition ?? "", motivation: profileRec?.motivation ?? "",
+    coreDrive: (CORE_DRIVES as readonly string[]).includes(profileRec?.core_drive ?? "") ? profileRec!.core_drive as ProfileInput["coreDrive"] : undefined,
+    roadNotTaken: profileRec?.road_not_taken ?? "",
   };
 
   const narrative = getNarrativeProvider("premium");

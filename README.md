@@ -177,7 +177,7 @@ See `.env.example`. The important ones are:
 ## Database
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/0001_initial.sql`, then `0002_service_role_grants.sql`, either in the SQL editor or with `supabase db push`. They create:
+2. Run `supabase/migrations/0001_initial.sql`, then `0002_service_role_grants.sql`, then `0003_profile_questions.sql`, either in the SQL editor or with `supabase db push`. They create:
    - tables: `users`, `user_profiles`, `universes`, `alternate_lives`, `life_events`, `purchases`, `generation_logs`
    - RLS on every table, with **no** anon policies, so only the server's service role can touch data
    - atomic RPCs: `consume_credit`, `add_credits`, `merge_users`, `sum_generation_cost`

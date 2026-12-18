@@ -22,6 +22,8 @@ export interface ProfileRecord {
   occupation: string;
   ambition: string;
   motivation: string;
+  core_drive: string;
+  road_not_taken: string;
   consent_status: "none" | "photo_consented";
   photo_path: string | null;
   created_at: string;

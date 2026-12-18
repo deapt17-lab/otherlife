@@ -23,6 +23,9 @@ function buildIdentity(u: Universe, p: ProfileInput, seed: string): FreeIdentity
   const trait = lower(p.personality[0] ?? r.pick(["curious", "determined", "restless"]));
   const occupation = r.pick(u.mock.occupations);
   const location = r.pick(u.mock.locations);
+  const road = p.roadNotTaken?.replace(/\.$/, "");
+  const roadLine = road ? ` In another life, ${p.firstName} never took the path of ${lower(road)}. In this one, nothing stood in the way.` : "";
+  const driveLine = p.coreDrive ? ` Offered power, freedom, knowledge or love, ${p.firstName} would always choose ${lower(p.coreDrive)} — and this world would test that choice.` : "";
   const ambition = p.ambition ? ` They had always wanted ${p.ambition.replace(/\.$/, "").replace(/^to /i, "to ")}, and in this world that hunger had somewhere to go.` : "";
   const traits = Array.from(new Set([
     ...p.personality.slice(0, 3),
@@ -30,8 +33,8 @@ function buildIdentity(u: Universe, p: ProfileInput, seed: string): FreeIdentity
   ])).slice(0, 5);
 
   const shortBiography = [
-    `Born in ${location}, ${p.firstName} grew up ${trait} and impossible to ignore, drawn to ${interest} long before anyone thought it mattered. While others accepted the life they were handed, ${p.firstName} kept asking what lay beyond it.${ambition}`,
-    `That restlessness became a career as a ${lower(occupation)}, and a reputation for seeing what others missed. But a passion for ${interest2} carried a price. The higher ${p.firstName} rose, the more they wondered whether the person they were becoming was the person they had set out to be — and the world was about to force an answer.`,
+    `Born in ${location}, ${p.firstName} grew up ${trait} and impossible to ignore, drawn to ${interest} long before anyone thought it mattered. While others accepted the life they were handed, ${p.firstName} kept asking what lay beyond it.${roadLine}${ambition}`,
+    `That restlessness became a career as a ${lower(occupation)}, and a reputation for seeing what others missed. But a passion for ${interest2} carried a price. The higher ${p.firstName} rose, the more they wondered whether the person they were becoming was the person they had set out to be — and the world was about to force an answer.${driveLine}`,
   ].join("\n\n");
 
   return {

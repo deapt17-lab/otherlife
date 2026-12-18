@@ -22,6 +22,7 @@ export const PERSONALITY_OPTIONS = [
   "Ambitious", "Curious", "Loyal", "Rebellious", "Calm", "Charismatic",
   "Strategic", "Romantic", "Independent", "Kind", "Bold", "Reflective",
 ] as const;
+export const CORE_DRIVES = ["Power", "Freedom", "Knowledge", "Love"] as const;
 
 export const ProfileInputSchema = z.object({
   firstName: shortText(40).pipe(z.string().min(1, "Tell us your first name")),
@@ -30,7 +31,12 @@ export const ProfileInputSchema = z.object({
   personality: z.array(z.enum(PERSONALITY_OPTIONS)).max(3).default([]),
   occupation: shortText(60).optional().default(""),
   ambition: shortText(160).optional().default(""),
+  /** "What matters most to you?" */
   motivation: shortText(160).optional().default(""),
+  /** "Would you choose power, freedom, knowledge or love?" */
+  coreDrive: z.enum(CORE_DRIVES).optional(),
+  /** "What is one path in life you never pursued?" */
+  roadNotTaken: shortText(160).optional().default(""),
 });
 export type ProfileInput = z.infer<typeof ProfileInputSchema>;
 
