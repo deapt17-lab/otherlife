@@ -29,7 +29,13 @@ export const config = {
   supabaseUrl: () => str("SUPABASE_URL"),
   supabaseServiceRoleKey: () => str("SUPABASE_SERVICE_ROLE_KEY"),
 
-  aiProvider: () => str("AI_PROVIDER", "mock") as "mock" | "anthropic",
+  /**
+   * Narrative engine per tier. AI_PROVIDER sets both; AI_PROVIDER_FREE /
+   * AI_PROVIDER_PREMIUM override it. Keeping the free tier on "mock" means
+   * AI is only paid for after a customer has paid.
+   */
+  aiProviderFree: () => str("AI_PROVIDER_FREE", str("AI_PROVIDER", "mock")) as "mock" | "anthropic",
+  aiProviderPremium: () => str("AI_PROVIDER_PREMIUM", str("AI_PROVIDER", "mock")) as "mock" | "anthropic",
   anthropicModelFree: () => str("ANTHROPIC_MODEL_FREE", "claude-opus-5-5"),
   anthropicModelPremium: () => str("ANTHROPIC_MODEL_PREMIUM", "claude-opus-5-5"),
 

@@ -130,3 +130,29 @@ describe("repository access isolation", () => {
     expect(await repo.getLife(b.life.id)).not.toBeNull();
   });
 });
+
+describe("per-tier AI provider configuration", () => {
+  it("can keep the free tier on the template engine while premium uses Claude", async () => {
+    const { getNarrativeProvider } = await import("@/lib/ai");
+    setNarrativeProvider(undefined);
+    process.env.AI_PROVIDER_FREE = "mock";
+    process.env.AI_PROVIDER_PREMIUM = "anthropic";
+    process.env.ANTHROPIC_API_KEY = "sk-ant-test-dummy";
+    try {
+      expect(getNarrativeProvider("free").name).toBe("mock");
+      expect(getNarrativeProvider("premium").name).toBe("anthropic");
+    } finally {
+      delete process.env.AI_PROVIDER_FREE;
+      delete process.env.AI_PROVIDER_PREMIUM;
+      delete process.env.ANTHROPIC_API_KEY;
+      setNarrativeProvider(undefined);
+    }
+  });
+
+  it("falls back to AI_PROVIDER for both tiers", async () => {
+    const { getNarrativeProvider } = await import("@/lib/ai");
+    setNarrativeProvider(undefined);
+    expect(getNarrativeProvider("free").name).toBe("mock");
+    expect(getNarrativeProvider("premium").name).toBe("mock");
+  });
+});

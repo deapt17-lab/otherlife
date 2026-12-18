@@ -61,7 +61,7 @@ async function AdminContent() {
           ))}</tbody>
         </table>
       </div>
-      <p className="mt-8 text-xs text-offwhite/40">Providers: AI={config.aiProvider()} · images={config.imageProvider()} · payments={config.paymentsProvider()} · store={config.dataStore()}. Funnel analytics live in PostHog.</p>
+      <p className="mt-8 text-xs text-offwhite/40">Providers: AI free={config.aiProviderFree()} · AI premium={config.aiProviderPremium()} · images={config.imageProvider()} · payments={config.paymentsProvider()} · store={config.dataStore()}. Funnel analytics live in PostHog.</p>
     </>
   );
 }

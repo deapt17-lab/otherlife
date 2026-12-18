@@ -53,7 +53,7 @@ Browser (Next.js App Router, React, Tailwind)  ──►  Route handlers (/api/*
    memory  │  supabase               mock │ anthropic (Claude)        mock │ fal.ai            mock │ stripe
 ```
 
-- **Providers are swappable by env var**: `DATA_STORE`, `AI_PROVIDER`, `IMAGE_PROVIDER`, `PAYMENTS_PROVIDER`. Each one is a small interface in `src/lib/{store,ai,images,payments}`, so adding OpenAI, Replicate or Paddle means writing one class.
+- **Providers are swappable by env var**: `DATA_STORE`, `AI_PROVIDER` (or per tier, `AI_PROVIDER_FREE` / `AI_PROVIDER_PREMIUM`), `IMAGE_PROVIDER`, `PAYMENTS_PROVIDER`. Each one is a small interface in `src/lib/{store,ai,images,payments}`, so adding OpenAI, Replicate or Paddle means writing one class.
 - **The server is the only trusted actor.**
   - The browser never sees a raw database row. `toLifeView()` decides what each viewer may see.
   - Premium content is served only when `premium_status = ready` and the viewer is the owner.
@@ -161,7 +161,8 @@ See `.env.example`. The important ones are:
 | `SESSION_SECRET` | dev fallback | **Required in production** (`openssl rand -base64 48`) |
 | `DATA_STORE` | `memory` | `supabase` in production (memory refuses to run in prod) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | | Server-only; never expose the service key |
-| `AI_PROVIDER` | `mock` | `anthropic` + `ANTHROPIC_API_KEY` |
+| `AI_PROVIDER` | `mock` | `anthropic` + `ANTHROPIC_API_KEY`; sets both tiers |
+| `AI_PROVIDER_FREE` / `AI_PROVIDER_PREMIUM` | inherit `AI_PROVIDER` | Per-tier override. `FREE=mock`, `PREMIUM=anthropic` = AI is only paid for after a sale |
 | `ANTHROPIC_MODEL_FREE` / `_PREMIUM` | `claude-opus-5-5` | Swap the free tier to a cheaper model if your unit economics need it |
 | `IMAGE_PROVIDER` | `mock` | `fal` + `FAL_KEY` (+ optional `FAL_REFERENCE_MODEL` for photo-referenced portraits) |
 | `PAYMENTS_PROVIDER` | `mock` | `stripe` + `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |

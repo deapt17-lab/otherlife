@@ -62,7 +62,7 @@ export async function createFreeLife(input: {
   }
   await assertFreeBudget();
 
-  const provider = getNarrativeProvider();
+  const provider = getNarrativeProvider("free");
   const started = Date.now();
   let identity: FreeIdentity;
   try {
@@ -120,7 +120,7 @@ export async function generatePremium(lifeId: string, userId: string): Promise<L
     occupation: profileRec?.occupation ?? "", ambition: profileRec?.ambition ?? "", motivation: profileRec?.motivation ?? "",
   };
 
-  const narrative = getNarrativeProvider();
+  const narrative = getNarrativeProvider("premium");
   let dossier: PremiumDossier;
   const t0 = Date.now();
   try {
