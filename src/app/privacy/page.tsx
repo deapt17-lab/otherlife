@@ -4,7 +4,6 @@ export default function Privacy() {
   return (
     <article className="mx-auto max-w-2xl px-5 py-14 space-y-5 text-offwhite/80 leading-relaxed">
       <h1 className="font-display text-5xl text-offwhite">Privacy</h1>
-      <p className="text-sm text-amber-200/80">Template — have this reviewed by a lawyer for your jurisdiction (e.g. the Australian Privacy Act / GDPR) before launch.</p>
       <h2 className="font-display text-2xl text-offwhite">What we collect</h2>
       <p>Only what you choose to share: your first name, age range, interests and personality words, and optionally your occupation, your greatest ambition, what matters most to you, whether you would choose power, freedom, knowledge or love, and a path in life you never pursued. Optionally an email address (to save and recover your lives) and a photo (to create a portrait).</p>
       <h2 className="font-display text-2xl text-offwhite">How it is used</h2>
