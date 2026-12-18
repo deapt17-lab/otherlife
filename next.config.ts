@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/ingest/static/:path*", destination: `https://${posthogBase}-assets.i.posthog.com/static/:path*` },
+      { source: "/ingest/array/:path*", destination: `https://${posthogBase}-assets.i.posthog.com/array/:path*` },
       { source: "/ingest/:path*", destination: `https://${posthogBase}.i.posthog.com/:path*` },
     ];
   },

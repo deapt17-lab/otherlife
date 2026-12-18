@@ -94,7 +94,7 @@ export async function createFreeLife(input: {
   // today's budget or fails, fall back to the template engine (which is free).
   const configured = getNarrativeProvider("free");
   const useAi = configured.name !== templateEngine.name && (await hasFreeBudget());
-  const ctx = { universe, profile: input.profile, seed: randomToken(6) };
+  const ctx = { universe, profile: input.profile, seed: randomToken(6), userId: input.user.id };
   let identity: FreeIdentity | undefined;
   if (useAi) identity = await tryFreeIdentity(configured, ctx, input.user.id);
   identity ??= await tryFreeIdentity(templateEngine, ctx, input.user.id);
@@ -144,7 +144,7 @@ export async function generatePremium(lifeId: string, userId: string): Promise<L
   let dossier: PremiumDossier;
   const t0 = Date.now();
   try {
-    const { data, usage } = await narrative.generatePremiumDossier({ universe, profile, seed: life.id }, life.free_identity);
+    const { data, usage } = await narrative.generatePremiumDossier({ universe, profile, seed: life.id, userId }, life.free_identity);
     dossier = validatePremiumDossier(data);
     await repo.logGeneration({
       life_id: lifeId, user_id: userId, provider: usage.provider, model: usage.model, generation_type: "premium_dossier",

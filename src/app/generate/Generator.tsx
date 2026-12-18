@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { track } from "@/components/Analytics";
+import { syncIdentity, track } from "@/components/Analytics";
 import { Portal } from "@/components/Portal";
 
 const PENDING_KEY = "otherlife:pending";
@@ -39,6 +39,7 @@ export function Generator() {
         const json = await res.json();
         if (!res.ok) throw new Error(json?.error?.message ?? "Something went wrong");
         sessionStorage.removeItem(PENDING_KEY);
+        await syncIdentity(); // the first generation creates the owner cookie
         track("life_generated", { ms: Date.now() - t0 });
         await new Promise((r) => setTimeout(r, Math.max(0, MIN_MS - (Date.now() - t0))));
         router.replace(`/life/${json.id}?new=1`);

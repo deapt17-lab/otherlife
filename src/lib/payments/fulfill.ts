@@ -1,3 +1,5 @@
+import { logEvent } from "../posthog-logs";
+import { captureServer } from "../posthog-server";
 import { getRepository } from "../store";
 import { getProduct } from "./products";
 
@@ -25,6 +27,7 @@ export async function fulfillCheckout(input: {
 
   if (purchase.amount !== input.amountTotal || purchase.currency.toLowerCase() !== input.currency.toLowerCase()) {
     await repo.setPurchaseStatus(input.sessionId, "failed");
+    logEvent("warn", "checkout amount mismatch, purchase marked failed", { product: purchase.product, currency: input.currency.toLowerCase() });
     return { status: "amount_mismatch" };
   }
 
@@ -32,6 +35,10 @@ export async function fulfillCheckout(input: {
   if (!won) return { status: "already_processed", lifeId: purchase.life_id };
 
   await grantEntitlements(won.user_id, won.life_id, won.product);
+  await captureServer(won.user_id, "purchase_fulfilled", {
+    product: won.product, amount: input.amountTotal, currency: input.currency.toLowerCase(), life_id: won.life_id,
+  });
+  logEvent("info", "checkout fulfilled", { posthogDistinctId: won.user_id, product: won.product, life_id: won.life_id });
   return { status: "fulfilled", lifeId: won.life_id };
 }
 

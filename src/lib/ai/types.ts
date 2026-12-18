@@ -14,6 +14,8 @@ export interface NarrativeContext {
   profile: ProfileInput;
   /** Varies results between attempts with otherwise identical input. */
   seed: string;
+  /** The owner's id (the PostHog distinct id); attributes the LLM call to a person. */
+  userId?: string;
 }
 
 export interface NarrativeProvider {
