@@ -30,8 +30,8 @@ export default function ExamplePage() {
       </div>
 
       <header className="relative overflow-hidden rounded-[2rem] border border-lavender/20">
-        <CharacterPortrait universeId={EXAMPLE_UNIVERSE_ID} hair="short" className="h-[440px] sm:h-[540px]" />
-        <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10">
+        <CharacterPortrait universeId={EXAMPLE_UNIVERSE_ID} hair="short" className="h-[380px] sm:h-[540px]" />
+        <div className="relative -mt-24 px-6 pb-7 sm:absolute sm:inset-x-0 sm:bottom-0 sm:mt-0 sm:p-10">
           <p className="eyebrow">{universe.name} · {id.year}</p>
           <h1 className="mt-3 font-display text-5xl leading-none sm:text-7xl">{id.characterTitle}</h1>
           <p className="mt-3 text-xl text-offwhite/85">{id.characterName}</p>

@@ -16,13 +16,13 @@ export const PRODUCTS: Record<ProductId, Product> = {
   premium: {
     id: "premium",
     name: "Otherlife Premium",
-    description: "Unlock the complete dossier and cinematic portrait for this life.",
+    description: "Unlock the complete dossier and character portrait for this life.",
     amount: 999,
     currency: "aud",
     bonusCredits: 0,
     features: [
       "Complete fictional biography",
-      "Cinematic character portrait",
+      "Character portrait",
       "Timeline of major life events",
       "Relationships & defining decisions",
       "Philosophical reflection",
@@ -36,7 +36,7 @@ export const PRODUCTS: Record<ProductId, Product> = {
     amount: 1999,
     currency: "aud",
     bonusCredits: 4,
-    features: ["Five complete premium dossiers", "Five cinematic portraits", "Use your 4 extra unlocks on any future life"],
+    features: ["Five complete premium dossiers", "Five character portraits", "Use your 4 extra unlocks on any future life"],
   },
 };
 

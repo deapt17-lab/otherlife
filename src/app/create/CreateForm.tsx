@@ -30,7 +30,7 @@ async function downscale(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.85);
 }
 
-export function CreateForm() {
+export function CreateForm({ photoEnabled = false }: { photoEnabled?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const [universeId, setUniverseId] = useState(() => getUniverse(params.get("universe") ?? "")?.id ?? UNIVERSES[0].id);
@@ -149,14 +149,14 @@ export function CreateForm() {
       </div>
 
       {!more ? (
-        <button type="button" className="text-sm text-lavender hover:text-offwhite" onClick={() => setMore(true)}>+ Add your occupation or a photo (optional)</button>
+        <button type="button" className="text-sm text-lavender hover:text-offwhite" onClick={() => setMore(true)}>+ Add your occupation{photoEnabled ? " or a photo" : ""} (optional)</button>
       ) : (
         <div className="space-y-6">
           <label className="block">
             <span className="mb-2 block text-sm text-offwhite/80">Occupation</span>
             <input className="field" value={occupation} onChange={(e) => setOccupation(e.target.value)} maxLength={60} placeholder="What you do in this life" />
           </label>
-          <div className="glass rounded-2xl p-5">
+          {photoEnabled && <div className="glass rounded-2xl p-5">
             <p className="text-sm text-offwhite/80">Photo for your cinematic portrait <span className="text-offwhite/45">(optional, premium)</span></p>
             <p className="mt-1 text-xs text-offwhite/50">Used only as a visual reference for your portrait, stored privately, and deleted once your portrait is made (or after 7 days). Never used to infer anything about you.</p>
             <input type="file" accept="image/jpeg,image/png,image/webp" className="mt-3 block w-full text-sm file:mr-4 file:rounded-full file:border-0 file:bg-cosmic file:px-4 file:py-2 file:text-white"
@@ -171,7 +171,7 @@ export function CreateForm() {
                 </label>
               </div>
             )}
-          </div>
+          </div>}
         </div>
       )}
 

@@ -8,10 +8,18 @@ import { Portal } from "@/components/Portal";
 import { SaveEmail } from "@/components/SaveEmail";
 import { IdentityFacts, PremiumSections, Section } from "@/components/DossierSections";
 import { ShareActions } from "@/components/ShareActions";
-import { UniverseArt } from "@/components/UniverseCard";
+import { CharacterPortrait, type Hair } from "@/components/art/CharacterPortrait";
 import { PRODUCTS, formatPrice } from "@/lib/payments/products";
 import type { LifeView } from "@/lib/services/lives";
 import { getUniverse } from "@/lib/universes";
+
+const HAIRS: Hair[] = ["short", "long", "bun"];
+/** A stable silhouette variant per life, so the same life always looks the same. */
+function hairFor(lifeId: string): Hair {
+  let h = 0;
+  for (const c of lifeId) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return HAIRS[h % HAIRS.length];
+}
 
 function Locked({ label }: { label: string }) {
   return (
@@ -45,7 +53,7 @@ function UnlockPanel({ lifeId, credits }: { lifeId: string; credits: number }) {
     <section id="unlock" className="rounded-3xl border border-lavender/50 bg-gradient-to-b from-cosmic/25 to-midnight/60 p-6 sm:p-8 shadow-[0_30px_90px_-40px_rgba(121,84,188,1)]">
       <p className="eyebrow">There is more to this life</p>
       <h2 className="mt-2 font-display text-4xl">Unlock the complete dossier</h2>
-      <p className="mt-2 text-offwhite/70">Your full biography, cinematic portrait, timeline, relationships, defining decisions and a philosophical reflection on the life you never lived.</p>
+      <p className="mt-2 text-offwhite/70">Your full biography, character portrait, timeline, relationships, defining decisions and a philosophical reflection on the life you never lived.</p>
       <Link href="/example" target="_blank" className="mt-2 inline-block text-sm text-lavender hover:text-offwhite">See a complete example dossier →</Link>
       {credits > 0 && (
         <button className="btn-primary mt-6 w-full" disabled={!!busy} onClick={() => buy("premium", true)}>
@@ -128,20 +136,24 @@ export function Dossier({ initial, credits, hasEmail }: { initial: LifeView; cre
   }, [life.premiumStatus, startPremium, refresh]);
 
   const p = life.premium;
+  // Placeholder portraits from the template image engine are SVGs; show the illustrated portrait instead.
+  const hasAiPortrait = !!life.portraitUrl && !/\.svg($|\?)/.test(life.portraitUrl);
+  const saveUnlocks = credits > 0 && !hasEmail;
   const isNew = search.get("new") === "1";
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-10">
       {/* Reveal header */}
       <header className="relative overflow-hidden rounded-[2rem] border border-lavender/20">
-        {life.portraitUrl ? (
+        {hasAiPortrait ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={life.portraitUrl} alt={`Portrait of ${id.characterName}`} className="h-[420px] w-full object-cover sm:h-[520px]" />
+          <img src={life.portraitUrl!} alt={`Portrait of ${id.characterName}`} className="h-[380px] w-full object-cover sm:h-[520px]" />
         ) : (
-          <UniverseArt universe={universe} glyphTop className="h-[340px] sm:h-[380px]" />
+          <CharacterPortrait universeId={universe.id} hair={hairFor(life.id)} className="h-[380px] sm:h-[520px]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/40 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10">
+        {/* On phones the title sits under the face; on wider screens it overlays the portrait. */}
+        <div className="relative -mt-24 px-6 pb-7 sm:absolute sm:inset-x-0 sm:bottom-0 sm:mt-0 sm:p-10">
           <p className={`eyebrow ${isNew ? "reveal" : ""}`}>{universe.name} · {id.year}</p>
           <h1 className={`mt-3 font-display text-5xl leading-none sm:text-7xl ${isNew ? "reveal reveal-delay-1" : ""}`}>{id.characterTitle}</h1>
           <p className={`mt-3 text-xl text-offwhite/85 ${isNew ? "reveal reveal-delay-2" : ""}`}>{id.characterName}</p>
@@ -149,6 +161,15 @@ export function Dossier({ initial, credits, hasEmail }: { initial: LifeView; cre
       </header>
 
       <IdentityFacts identity={id} />
+
+      {saveUnlocks && (
+        <div className="mt-6">
+          <SaveEmail
+            title={`Save your ${credits} unlock${credits === 1 ? "" : "s"}`}
+            description="Your Multiverse unlocks are tied to this browser. Add your email so you can use them, and see all your lives, on any device. No password needed."
+          />
+        </div>
+      )}
 
       <div className="mt-6 space-y-6">
         <Section eyebrow="Biography" delay={isNew ? "reveal-delay-3" : ""}>
@@ -207,7 +228,7 @@ export function Dossier({ initial, credits, hasEmail }: { initial: LifeView; cre
           </div>
         </Section>
 
-        {!hasEmail && <SaveEmail />}
+        {!hasEmail && !saveUnlocks && <SaveEmail />}
 
         <div className="flex flex-col items-center gap-3 pt-6 text-center">
           <p className="font-display text-3xl">Your story doesn’t end with this reality.</p>

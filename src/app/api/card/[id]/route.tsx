@@ -4,6 +4,7 @@ import { hasPortraitStore } from "@/lib/store/memory";
 import { getUniverse } from "@/lib/universes";
 
 async function portraitDataUrl(url: string | null): Promise<string | null> {
+  if (url && /\.svg($|\?)/.test(url)) return null; // template placeholder, not a real portrait
   if (!url) return null;
   try {
     const repo = getRepository();
