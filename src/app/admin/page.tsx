@@ -57,7 +57,7 @@ async function AdminContent() {
         <table className="w-full text-left text-sm">
           <thead className="bg-navy/60 text-offwhite/60"><tr><th className="p-3">When</th><th className="p-3">Type</th><th className="p-3">Model</th><th className="p-3">Tokens in/out</th><th className="p-3">Cost</th><th className="p-3">ms</th><th className="p-3">Status</th></tr></thead>
           <tbody>{s.recentLogs.map((l) => (
-            <tr key={l.id} className="border-t border-white/5"><td className="p-3">{new Date(l.created_at).toLocaleString()}</td><td className="p-3">{l.generation_type}</td><td className="p-3">{l.model}</td><td className="p-3">{l.input_tokens}/{l.output_tokens}</td><td className="p-3">${Number(l.estimated_cost_usd).toFixed(4)}</td><td className="p-3">{l.processing_ms}</td><td className="p-3" title={l.error ?? ""}>{l.status}</td></tr>
+            <tr key={l.id} className="border-t border-white/5"><td className="p-3">{new Date(l.created_at).toLocaleString()}</td><td className="p-3">{l.generation_type}</td><td className="p-3">{l.model}</td><td className="p-3">{l.input_tokens}/{l.output_tokens}</td><td className="p-3">${Number(l.estimated_cost_usd).toFixed(4)}</td><td className="p-3">{l.processing_ms}</td><td className="p-3">{l.status}{l.error && <span className="block max-w-md break-words text-xs text-red-300">{l.error}</span>}</td></tr>
           ))}</tbody>
         </table>
       </div>

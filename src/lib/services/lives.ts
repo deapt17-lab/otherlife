@@ -37,6 +37,7 @@ export async function assertFreeBudget() {
 }
 
 function friendlyAiError(e: unknown): ServiceError {
+  console.error("[generation] failed:", e instanceof Error ? `${e.name}: ${e.message}` : e);
   if (e instanceof NarrativeRefusalError) return new ServiceError(e.message, 422, "refused");
   if (e instanceof AiOutputValidationError) return new ServiceError("The story came out garbled. Please try again.", 502, "invalid_output");
   return new ServiceError("We couldn't reach the other side. Please try again.", 502, "generation_failed");
