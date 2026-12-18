@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: { default: "Otherlife — Somewhere, another version of you exists.", template: "%s · Otherlife" },
   description: "Discover who you could have been in another world, another century or another reality. AI-powered fictional alternate lives.",
-  openGraph: { title: "Otherlife", description: "Somewhere, another version of you exists.", type: "website" },
+  openGraph: { title: "Otherlife", description: "Somewhere, another version of you exists. Discover who you could have been — free.", type: "website", siteName: "Otherlife" },
+  twitter: { card: "summary_large_image", title: "Otherlife", description: "Somewhere, another version of you exists." },
 };
 
 export const viewport: Viewport = { themeColor: "#080B14", width: "device-width", initialScale: 1 };
