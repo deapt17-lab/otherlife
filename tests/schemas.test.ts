@@ -52,6 +52,35 @@ describe("structured AI output validation", () => {
     expect(() => validateFreeIdentity({ ...free, shortBiography: "too short" })).toThrow(AiOutputValidationError);
   });
 
+  it("trims small overruns from the model instead of discarding the dossier", async () => {
+    const universe = UNIVERSES[0];
+    const free = validateFreeIdentity((await mock.generateFreeIdentity({ universe, profile, seed: "t" })).data);
+    const raw = (await mock.generatePremiumDossier({ universe, profile, seed: "t" }, free)).data as Record<string, unknown>;
+    const timeline = raw.timeline as Record<string, unknown>[];
+    const overlong = {
+      ...raw,
+      strengths: ["Unshakeable composure under the pressure of the Senate and the mob alike, always", "Wit", "Patience", "Memory", "Charm", "Nerve", "Cunning", "Grace"],
+      imagePrompt: "A cinematic portrait. ".repeat(80),
+      timeline: [...timeline, ...timeline].map((t, i) => ({ ...t, age: Number(t.age) + i + 0.4 })),
+    };
+    const premium = validatePremiumDossier(overlong);
+    expect(premium.strengths).toHaveLength(6);
+    expect(premium.strengths[0].length).toBeLessThanOrEqual(80);
+    expect(premium.imagePrompt.length).toBeLessThanOrEqual(1200);
+    expect(premium.timeline).toHaveLength(10);
+    expect(premium.timeline.every((t) => Number.isInteger(t.age))).toBe(true);
+  });
+
+  it("still rejects a dossier with missing or too-thin content, naming the field", async () => {
+    const universe = UNIVERSES[0];
+    const free = validateFreeIdentity((await mock.generateFreeIdentity({ universe, profile, seed: "t" })).data);
+    const raw = (await mock.generatePremiumDossier({ universe, profile, seed: "t" }, free)).data as Record<string, unknown>;
+    expect(() => validatePremiumDossier({ ...raw, strengths: ["Wit"] })).toThrow(/strengths/);
+    const missing = { ...raw };
+    delete missing.personality;
+    expect(() => validatePremiumDossier(missing)).toThrow(AiOutputValidationError);
+  });
+
   it("is deterministic for the same seed and varies with the seed", async () => {
     const a = await mock.generateFreeIdentity({ universe: UNIVERSES[0], profile, seed: "s1" });
     const b = await mock.generateFreeIdentity({ universe: UNIVERSES[0], profile, seed: "s1" });

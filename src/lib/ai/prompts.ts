@@ -71,12 +71,12 @@ Expand the established identity into a complete premium character dossier. Stay 
 Requirements:
 - fullBiography: 5–6 paragraphs (90–160 words each) covering origins, rise, crisis, the pivotal decision, and the life that followed.
 - personality: one rich paragraph.
-- strengths: 4 items. flaws: 3 items. motivations: 3 items.
-- relationships: 4 people (name, role such as "Rival" or "Mentor", 1–2 sentence description).
-- timeline: 6–8 chronological events from childhood to late life; age is an integer; year fits the world.
-- definingDecisions: 3 decisions with consequence.
+- strengths: 4 items and flaws: 3 items, each a short phrase under 60 characters. motivations: 3 items, each under 140 characters.
+- relationships: 4 people (name, role such as "Rival" or "Mentor" under 60 characters, 1–2 sentence description under 350 characters).
+- timeline: 6–8 chronological events from childhood to late life; age is a whole number; year is a short label that fits the world (under 30 characters); title under 80 characters; description 1–3 sentences under 400 characters.
+- definingDecisions: 3 decisions; title under 80 characters; description and consequence each 1–3 sentences under 400 characters.
 - internalConflict: one paragraph. lifePhilosophy: 1–3 sentences.
 - philosophicalReflection: 100–160 words, reflective, connecting this other life to the universal question of the paths we do not take, without claiming it is real.
-- imagePrompt: a detailed cinematic portrait prompt of this character for an image model: appearance consistent with an adult in the stated age range, attire, setting, lighting. Do not specify ethnicity or skin tone. Style: ${u.imageStyle}.
-- initialScenario: the opening situation of the character's interactive life (2–4 sentences) and 4 short choices.`;
+- imagePrompt: under 900 characters, a detailed cinematic portrait prompt of this character for an image model: appearance consistent with an adult in the stated age range, attire, setting, lighting. Do not specify ethnicity or skin tone. Style: ${u.imageStyle}.
+- initialScenario: the opening situation of the character's interactive life (2–4 sentences, under 700 characters) and 4 short choices (each under 150 characters).`;
 }

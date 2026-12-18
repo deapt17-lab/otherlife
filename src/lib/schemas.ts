@@ -156,15 +156,74 @@ export class AiOutputValidationError extends Error {
   }
 }
 
+type Issue = { code: string; path: PropertyKey[]; maximum?: unknown; expected?: unknown };
+
+function truncateText(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const sentence = cut.lastIndexOf(". ");
+  if (sentence > max * 0.6) return cut.slice(0, sentence + 1);
+  const space = cut.lastIndexOf(" ");
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd() + "…";
+}
+
+/**
+ * Models sometimes overshoot a length or count limit by a little. Rather than
+ * throw away an otherwise good (and paid-for) generation, trim strings and
+ * lists that are too long and round non-integer ages, then validate again.
+ * Anything missing or too short still fails.
+ */
+function repairOverflows(raw: unknown, issues: readonly Issue[]): unknown {
+  if (!raw || typeof raw !== "object") return raw;
+  const copy = structuredClone(raw) as Record<PropertyKey, unknown>;
+  for (const issue of issues) {
+    if (issue.path.length === 0) continue;
+    let parent: unknown = copy;
+    for (const key of issue.path.slice(0, -1)) {
+      parent = (parent as Record<PropertyKey, unknown> | undefined)?.[key];
+    }
+    if (!parent || typeof parent !== "object") continue;
+    const obj = parent as Record<PropertyKey, unknown>;
+    const key = issue.path[issue.path.length - 1];
+    const value = obj[key];
+    if (issue.code === "too_big" && typeof issue.maximum === "number") {
+      if (typeof value === "string") obj[key] = truncateText(value.trim(), issue.maximum);
+      else if (Array.isArray(value)) obj[key] = value.slice(0, issue.maximum);
+      else if (typeof value === "number") obj[key] = issue.maximum;
+    } else if (typeof value === "number" && issue.expected === "int") {
+      obj[key] = Math.round(value);
+    } else if (typeof value === "string" && (issue.expected === "int" || issue.expected === "number") && /^\s*-?\d+(\.\d+)?\s*$/.test(value)) {
+      obj[key] = Math.round(Number(value));
+    }
+  }
+  return copy;
+}
+
+function describeIssues(issues: readonly { path: PropertyKey[]; message: string }[]): string {
+  return issues.slice(0, 5).map((i) => `${i.path.map(String).join(".") || "(root)"}: ${i.message}`).join("; ");
+}
+
+function validateWithRepair<T>(schema: z.ZodType<T>, raw: unknown, label: string): T {
+  let current = raw;
+  let result = schema.safeParse(current);
+  for (let attempt = 0; attempt < 3 && !result.success; attempt++) {
+    const repaired = repairOverflows(current, result.error.issues as unknown as Issue[]);
+    if (repaired === current) break;
+    current = repaired;
+    result = schema.safeParse(current);
+  }
+  if (!result.success) {
+    throw new AiOutputValidationError(`${label} failed validation (${describeIssues(result.error.issues)})`, result.error.issues);
+  }
+  return result.data;
+}
+
 export function validateFreeIdentity(raw: unknown): FreeIdentity {
-  const r = FreeIdentitySchema.safeParse(raw);
-  if (!r.success) throw new AiOutputValidationError("Free identity failed validation", r.error.issues);
-  return r.data;
+  return validateWithRepair(FreeIdentitySchema, raw, "Free identity");
 }
 
 export function validatePremiumDossier(raw: unknown): PremiumDossier {
-  const r = PremiumDossierSchema.safeParse(raw);
-  if (!r.success) throw new AiOutputValidationError("Premium dossier failed validation", r.error.issues);
+  const data = validateWithRepair(PremiumDossierSchema, raw, "Premium dossier");
   // Timeline must be chronological for display.
-  return { ...r.data, timeline: [...r.data.timeline].sort((a, b) => a.age - b.age) };
+  return { ...data, timeline: [...data.timeline].sort((a, b) => a.age - b.age) };
 }
