@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@/components/Analytics";
 import { UNIVERSES } from "@/lib/universes";
 import { UniverseScene } from "./art/UniverseScene";
@@ -18,10 +18,12 @@ function randomIndex(n: number) {
  */
 export function UniverseRoulette({ universeIds, autoStart = false }: { universeIds: string[]; autoStart?: boolean }) {
   const router = useRouter();
-  const worlds = UNIVERSES.filter((u) => universeIds.includes(u.id));
+  const idsKey = universeIds.join(",");
+  const worlds = useMemo(() => UNIVERSES.filter((u) => idsKey.split(",").includes(u.id)), [idsKey]);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<"idle" | "spinning" | "chosen">("idle");
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const autoStarted = useRef(false);
 
   const spin = useCallback(() => {
     if (worlds.length === 0) return;
@@ -45,10 +47,15 @@ export function UniverseRoulette({ universeIds, autoStart = false }: { universeI
     timers.current.push(setTimeout(() => router.push(`/create?universe=${worlds[target].id}&surprise=1`), elapsed + 1400));
   }, [worlds, router]);
 
+  // Spin once on arrival from a "Let the universe choose" link. The ref keeps
+  // re-renders during the spin from starting it over.
   useEffect(() => {
-    if (!autoStart) return;
-    const t = setTimeout(spin, 400);
-    return () => clearTimeout(t);
+    if (!autoStart || autoStarted.current) return;
+    autoStarted.current = true;
+    let fired = false;
+    const t = setTimeout(() => { fired = true; spin(); }, 400);
+    // Only allow a retry if the spin never began (e.g. React dev double-mount).
+    return () => { clearTimeout(t); if (!fired) autoStarted.current = false; };
   }, [autoStart, spin]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
