@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { syncIdentity } from "@/components/Analytics";
 
 export function DeleteData() {
   const router = useRouter();
@@ -9,7 +10,7 @@ export function DeleteData() {
   const [done, setDone] = useState(false);
   async function del() {
     const res = await fetch("/api/account/delete", { method: "POST" });
-    if (res.ok) { setDone(true); setTimeout(() => { router.replace("/"); router.refresh(); }, 1200); }
+    if (res.ok) { void syncIdentity(); setDone(true); setTimeout(() => { router.replace("/"); router.refresh(); }, 1200); }
   }
   if (done) return <p className="text-sm text-offwhite/60">Your data has been deleted.</p>;
   return (

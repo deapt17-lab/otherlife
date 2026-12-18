@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { FreeIdentityAiSchema, PremiumDossierAiSchema, type FreeIdentity } from "../schemas";
+import { captureAiGeneration } from "../posthog-server";
 import { estimateTokenCostUsd } from "./cost";
 import { NARRATIVE_SYSTEM_PROMPT, freeIdentityPrompt, premiumDossierPrompt } from "./prompts";
 import type { NarrativeContext, NarrativeProvider } from "./types";
@@ -29,17 +30,36 @@ export class AnthropicNarrativeProvider implements NarrativeProvider {
     this.client = new Anthropic({ timeout: 120_000, maxRetries: 2 });
   }
 
-  private async run<T>(model: string, effort: "low" | "medium", maxTokens: number, prompt: string, schema: Parameters<typeof betaZodOutputFormat>[0]) {
+  private async run<T>(model: string, effort: "low" | "medium", maxTokens: number, prompt: string, schema: Parameters<typeof betaZodOutputFormat>[0], spanName: string, userId?: string) {
     const fallback = SUPPORTS_SERVER_FALLBACK.test(model)
       ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
       : {};
-    const response = await this.client.beta.messages.parse({
-      model,
-      max_tokens: maxTokens,
-      ...fallback,
-      system: NARRATIVE_SYSTEM_PROMPT,
-      output_config: { effort, format: betaZodOutputFormat(schema) },
-      messages: [{ role: "user", content: prompt }],
+    // One generation per call is one trace; the generation is a one-shot, so there is no session id.
+    const traceId = crypto.randomUUID();
+    const started = Date.now();
+    let response;
+    try {
+      response = await this.client.beta.messages.parse({
+        model,
+        max_tokens: maxTokens,
+        ...fallback,
+        system: NARRATIVE_SYSTEM_PROMPT,
+        output_config: { effort, format: betaZodOutputFormat(schema) },
+        messages: [{ role: "user", content: prompt }],
+      });
+    } catch (e) {
+      await captureAiGeneration({
+        distinctId: userId, traceId, sessionId: null, spanName, model, provider: "anthropic", inputTokens: 0, outputTokens: 0,
+        latency: (Date.now() - started) / 1000, maxTokens, isError: true, errorName: e instanceof Error ? e.name : "Error",
+      });
+      throw e;
+    }
+    await captureAiGeneration({
+      distinctId: userId, traceId, sessionId: null, spanName, model: response.model ?? model, provider: "anthropic",
+      inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens,
+      cacheReadInputTokens: response.usage.cache_read_input_tokens ?? undefined,
+      cacheCreationInputTokens: response.usage.cache_creation_input_tokens ?? undefined,
+      latency: (Date.now() - started) / 1000, maxTokens, stopReason: response.stop_reason,
     });
     if (response.stop_reason === "refusal") {
       throw new NarrativeRefusalError(response.stop_details?.category ?? null);
@@ -57,10 +77,10 @@ export class AnthropicNarrativeProvider implements NarrativeProvider {
   }
 
   generateFreeIdentity(ctx: NarrativeContext) {
-    return this.run(this.models.free, "low", 8000, freeIdentityPrompt(ctx.universe, ctx.profile, ctx.seed), FreeIdentityAiSchema);
+    return this.run(this.models.free, "low", 8000, freeIdentityPrompt(ctx.universe, ctx.profile, ctx.seed), FreeIdentityAiSchema, "free_identity", ctx.userId);
   }
 
   generatePremiumDossier(ctx: NarrativeContext, identity: FreeIdentity) {
-    return this.run(this.models.premium, "medium", 16000, premiumDossierPrompt(ctx.universe, ctx.profile, identity), PremiumDossierAiSchema);
+    return this.run(this.models.premium, "medium", 16000, premiumDossierPrompt(ctx.universe, ctx.profile, identity), PremiumDossierAiSchema, "premium_dossier", ctx.userId);
   }
 }

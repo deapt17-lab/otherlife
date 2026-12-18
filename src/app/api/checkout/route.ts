@@ -4,6 +4,7 @@ import { assertSameOrigin, handleRouteError, jsonError, readJson } from "@/lib/h
 import { grantEntitlements } from "@/lib/payments/fulfill";
 import { getProduct } from "@/lib/payments/products";
 import { getPaymentProvider } from "@/lib/payments/provider";
+import { captureServer } from "@/lib/posthog-server";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { randomToken } from "@/lib/crypto";
 import { getRepository } from "@/lib/store";
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
         provider_session_id: `credit_${randomToken(12)}`, provider_payment_id: null, amount: 0, currency: product.currency, status: "paid",
       });
       await grantEntitlements(user.id, life.id, "premium");
+      await captureServer(user.id, "premium_unlocked_with_credit", { life_id: life.id });
       return NextResponse.json({ url: `/life/${life.id}?checkout=success` });
     }
 
