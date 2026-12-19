@@ -8,6 +8,11 @@ function must<T>(r: { data: T | null; error: { message: string } | null }): T {
   return r.data as T;
 }
 
+/** PostgREST / Postgres "relation does not exist". */
+function isMissingTable(e: { code?: string; message: string }): boolean {
+  return e.code === "PGRST205" || e.code === "42P01" || /does not exist|could not find the table/i.test(e.message);
+}
+
 /** Production repository. Uses the service-role key and must only run server-side. */
 export class SupabaseRepository implements Repository {
   private db: SupabaseClient;
@@ -101,7 +106,10 @@ export class SupabaseRepository implements Repository {
   }
 
   async listSubscriptionsByUser(userId: string) {
-    return must(await this.db.from("subscriptions").select().eq("user_id", userId).order("created_at", { ascending: false }).limit(20)) as SubscriptionRecord[];
+    const r = await this.db.from("subscriptions").select().eq("user_id", userId).order("created_at", { ascending: false }).limit(20);
+    // Before migration 0004 the table doesn't exist: nobody is a member yet, and pages must keep working.
+    if (r.error && isMissingTable(r.error)) return [];
+    return must(r) as SubscriptionRecord[];
   }
   async getSubscriptionByProviderId(id: string) {
     return must(await this.db.from("subscriptions").select().eq("provider_subscription_id", id).maybeSingle()) as SubscriptionRecord | null;
