@@ -33,7 +33,7 @@ export default function UniversesPage({ searchParams }: PageProps<"/universes">)
       <Suspense fallback={<div className="mt-10 h-96 animate-pulse rounded-3xl bg-navy/40" />}>
         <UniverseGrid searchParams={searchParams as Promise<{ surprise?: string }>} />
       </Suspense>
-      <p className="mt-10 text-sm text-offwhite/45">More worlds — Feudal Japan, Viking civilisation, fantasy kingdoms and your own custom universe — are on their way.</p>
+      <p className="mt-10 text-sm text-offwhite/45">More worlds are on their way.</p>
     </section>
   );
 }

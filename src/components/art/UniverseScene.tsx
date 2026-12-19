@@ -289,11 +289,249 @@ function Dystopia({ id }: { id: string }) {
   );
 }
 
+function Realm({ id }: { id: string }) {
+  const r = rng(77);
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#060818" />
+          <stop offset="0.5" stopColor="#1a1440" />
+          <stop offset="0.85" stopColor="#1f5a52" />
+          <stop offset="1" stopColor="#5fbf8f" />
+        </linearGradient>
+        <linearGradient id={`${id}-aurora`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#5fffb0" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#7dffc4" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#b7a1ed" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id={`${id}-moon`}>
+          <stop offset="0" stopColor="#fff6da" />
+          <stop offset="0.6" stopColor="#ffe9a8" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width={W} height={H} fill={`url(#${id}-sky)`} />
+      <Stars count={120} seed={11} maxY={300} />
+      <path d="M-20 140 C160 60 300 200 470 110 S740 90 820 150 L820 190 C700 140 600 230 440 170 S140 130 -20 200 Z" fill={`url(#${id}-aurora)`} />
+      <circle cx="170" cy="110" r="90" fill={`url(#${id}-moon)`} />
+      <circle cx="170" cy="110" r="34" fill="#fff3cf" />
+      {/* dragon */}
+      <g fill="#05060f" transform="translate(560 120) rotate(-8)">
+        <path d="M0 20 C30 8 60 10 90 18 C110 24 130 20 150 12 C130 28 110 34 88 32 C60 30 30 30 0 20 Z" />
+        <path d="M60 18 C70 -30 110 -60 150 -70 C130 -40 120 -10 96 18 Z" />
+        <path d="M50 22 C40 -20 10 -46 -30 -56 C-10 -26 0 0 28 22 Z" />
+        <path d="M0 20 C-14 16 -26 20 -34 26 L-20 24 Z" />
+      </g>
+      {/* mountains */}
+      <path d="M0 360 L90 250 L160 320 L250 210 L340 330 L430 260 L520 340 L640 230 L730 310 L800 270 V500 H0 Z" fill="#0b1426" />
+      <path d="M250 210 L272 238 L258 236 L246 250 L236 228 Z M640 230 L662 258 L648 256 L636 268 L624 250 Z" fill="#cfe9ff" opacity="0.5" />
+      {/* castle on the cliff */}
+      <g fill="#04060d">
+        <path d="M430 400 L450 300 L610 300 L640 400 Z" />
+        <rect x="470" y="220" width="34" height="90" />
+        <rect x="540" y="190" width="40" height="120" />
+        <rect x="505" y="250" width="35" height="60" />
+        <path d="M466 222 L487 186 L508 222 Z M536 192 L560 146 L584 192 Z M502 252 L522 226 L543 252 Z" />
+        {Array.from({ length: 6 }, (_, i) => <rect key={i} x={452 + i * 26} y="292" width="12" height="10" />)}
+      </g>
+      <g fill="#ffd36b">
+        {[[484, 250], [556, 214], [562, 250], [520, 274], [488, 280]].map(([x, y], i) => <rect key={i} x={x} y={y} width="5" height="9" opacity={0.7 + r() * 0.3} />)}
+      </g>
+      <path d="M0 420 C150 400 260 430 420 410 S700 400 800 420 V500 H0 Z" fill="#03040a" />
+      {/* drifting embers */}
+      <g fill="#7dffc4">
+        {Array.from({ length: 18 }, (_, i) => <circle key={i} cx={r() * W} cy={300 + r() * 180} r={0.8 + r() * 1.6} opacity={0.3 + r() * 0.6} />)}
+      </g>
+    </>
+  );
+}
+
+function London({ id }: { id: string }) {
+  const r = rng(1888);
+  const roofs: { x: number; w: number; h: number }[] = [];
+  let x = 0;
+  while (x < W) { const w = 40 + r() * 50; roofs.push({ x, w, h: 60 + r() * 70 }); x += w; }
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0d1419" />
+          <stop offset="0.55" stopColor="#2c3e44" />
+          <stop offset="1" stopColor="#c9a25a" />
+        </linearGradient>
+        <linearGradient id={`${id}-fog`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d8cfb4" stopOpacity="0" />
+          <stop offset="1" stopColor="#d8cfb4" stopOpacity="0.35" />
+        </linearGradient>
+        <radialGradient id={`${id}-lamp`}>
+          <stop offset="0" stopColor="#ffe2a0" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#ffb84d" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width={W} height={H} fill={`url(#${id}-sky)`} />
+      <circle cx="610" cy="120" r="40" fill="#e9dcc0" opacity="0.35" />
+      {/* clock tower and dome */}
+      <g fill="#141b1f">
+        <rect x="140" y="110" width="56" height="300" />
+        <path d="M134 112 L168 40 L202 112 Z" />
+        <rect x="160" y="20" width="16" height="30" />
+        <path d="M420 300 C420 220 540 220 540 300 Z" />
+        <rect x="474" y="196" width="12" height="40" />
+        <rect x="410" y="296" width="140" height="120" />
+      </g>
+      <circle cx="168" cy="150" r="18" fill="#f3d58a" opacity="0.85" />
+      <g stroke="#141b1f" strokeWidth="2.5"><line x1="168" y1="150" x2="168" y2="138" /><line x1="168" y1="150" x2="177" y2="152" /></g>
+      {/* chimneys and roofs */}
+      <g fill="#0a0f12">
+        {roofs.map((b, i) => (
+          <g key={i}>
+            <path d={`M${b.x} 500 V${420 - b.h} L${b.x + b.w / 2} ${400 - b.h} L${b.x + b.w} ${420 - b.h} V500 Z`} />
+            {i % 2 === 0 && <rect x={b.x + b.w * 0.65} y={395 - b.h} width="9" height="26" />}
+            {Array.from({ length: 3 }, (_, j) => (i + j) % 3 === 0 ? <rect key={j} x={b.x + 8 + j * 14} y={440 - b.h + 16} width="6" height="9" fill="#ffc96b" opacity="0.75" /> : null)}
+          </g>
+        ))}
+      </g>
+      {/* smoke */}
+      <g fill="#c8c0aa" opacity="0.18">
+        {Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={80 + i * 130} cy={260 - (i % 2) * 30} rx="70" ry="16" />)}
+      </g>
+      <rect y="260" width={W} height="240" fill={`url(#${id}-fog)`} />
+      {/* gas lamps */}
+      {[90, 700].map((lx) => (
+        <g key={lx}>
+          <circle cx={lx} cy="372" r="46" fill={`url(#${id}-lamp)`} />
+          <rect x={lx - 3} y="378" width="6" height="122" fill="#050708" />
+          <path d={`M${lx - 10} 362 h20 l-4 18 h-12 Z`} fill="#ffd98a" />
+        </g>
+      ))}
+      <rect y="470" width={W} height="30" fill="#050708" />
+    </>
+  );
+}
+
+function Pirates({ id }: { id: string }) {
+  const r = rng(1718);
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#14213d" />
+          <stop offset="0.45" stopColor="#7a3b52" />
+          <stop offset="0.7" stopColor="#e0913a" />
+          <stop offset="0.78" stopColor="#ffd27a" />
+        </linearGradient>
+        <linearGradient id={`${id}-sea`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1d6f7a" />
+          <stop offset="1" stopColor="#051c24" />
+        </linearGradient>
+        <radialGradient id={`${id}-sun`}>
+          <stop offset="0" stopColor="#fff1c2" />
+          <stop offset="0.4" stopColor="#ffc161" stopOpacity="0.8" />
+          <stop offset="1" stopColor="#ff8a3d" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width={W} height={H} fill={`url(#${id}-sky)`} />
+      <circle cx="400" cy="330" r="160" fill={`url(#${id}-sun)`} />
+      <circle cx="400" cy="335" r="48" fill="#ffe7a8" />
+      <g fill="#ffb27a" opacity="0.25">
+        <ellipse cx="180" cy="200" rx="170" ry="9" /><ellipse cx="620" cy="160" rx="200" ry="10" /><ellipse cx="460" cy="250" rx="120" ry="6" />
+      </g>
+      <rect y="340" width={W} height="160" fill={`url(#${id}-sea)`} />
+      <g fill="#ffe0a0">
+        {Array.from({ length: 16 }, (_, i) => <rect key={i} x={400 - (20 + r() * 90)} y={346 + i * 9} width={40 + r() * 180} height="2" opacity={0.25 + r() * 0.4} />)}
+      </g>
+      {/* island with palms */}
+      <g fill="#071a20">
+        <path d="M0 352 C40 320 120 318 190 344 L190 352 Z" />
+        <path d="M80 330 C84 290 92 262 104 240" stroke="#071a20" strokeWidth="5" fill="none" />
+        <path d="M104 240 C80 236 64 244 54 256 C74 248 90 248 104 244 C96 226 82 218 66 216 C84 228 94 236 104 240 C118 222 136 218 152 222 C134 228 120 236 104 242 C124 240 142 250 150 262 C130 252 118 248 104 244 Z" />
+      </g>
+      {/* galleon */}
+      <g fill="#050f14" transform="translate(520 210)">
+        <path d="M0 120 L190 120 L170 150 L22 150 Z" />
+        <path d="M150 120 L150 96 L196 96 L190 120 Z" />
+        <rect x="58" y="0" width="5" height="122" /><rect x="118" y="14" width="5" height="108" />
+        <path d="M20 22 C40 30 80 30 100 22 L100 66 C80 72 40 72 20 66 Z" />
+        <path d="M26 72 C44 80 78 80 96 72 L96 108 C78 112 44 112 26 108 Z" />
+        <path d="M90 32 C104 38 134 38 150 32 L150 72 C134 78 104 78 90 72 Z" />
+        <path d="M94 80 C108 86 132 86 146 80 L146 110 C132 114 108 114 94 110 Z" />
+        <path d="M63 0 L84 6 L63 12 Z" fill="#c2233c" />
+        <path d="M0 120 L-36 96" stroke="#050f14" strokeWidth="3" />
+      </g>
+      {/* birds */}
+      <g stroke="#2a1020" strokeWidth="2" fill="none" strokeLinecap="round">
+        {Array.from({ length: 5 }, (_, i) => {
+          const bx = 200 + r() * 260; const by = 120 + r() * 80; const sz = 5 + r() * 5;
+          return <path key={i} d={`M${bx} ${by} q${sz} -${sz} ${sz * 2} 0 q${sz} -${sz} ${sz * 2} 0`} />;
+        })}
+      </g>
+      <path d="M0 470 C120 455 220 480 400 465 S680 455 800 470 V500 H0 Z" fill="#031015" />
+    </>
+  );
+}
+
+function Japan({ id }: { id: string }) {
+  const r = rng(1603);
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#14152e" />
+          <stop offset="0.55" stopColor="#5b2a4a" />
+          <stop offset="1" stopColor="#f0a07a" />
+        </linearGradient>
+        <linearGradient id={`${id}-mist`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f6d6c8" stopOpacity="0" />
+          <stop offset="1" stopColor="#f6d6c8" stopOpacity="0.3" />
+        </linearGradient>
+      </defs>
+      <rect width={W} height={H} fill={`url(#${id}-sky)`} />
+      <circle cx="560" cy="170" r="70" fill="#e8434f" opacity="0.92" />
+      {/* mountain */}
+      <path d="M120 380 L330 160 C340 150 350 150 360 160 L590 380 Z" fill="#2a2347" />
+      <path d="M300 192 L330 160 C340 150 350 150 360 160 L392 194 L372 188 L356 204 L340 186 L322 202 Z" fill="#f4eef2" opacity="0.85" />
+      <rect y="300" width={W} height="200" fill={`url(#${id}-mist)`} />
+      {/* castle */}
+      <g fill="#0b0a1a" transform="translate(600 240)">
+        <rect x="10" y="110" width="150" height="40" />
+        <path d="M-6 112 L176 112 L150 96 L20 96 Z" />
+        <rect x="30" y="66" width="110" height="32" />
+        <path d="M14 68 L156 68 L134 52 L36 52 Z" />
+        <rect x="50" y="28" width="70" height="26" />
+        <path d="M36 30 L134 30 L114 14 L56 14 Z" />
+        <path d="M76 14 L85 0 L94 14 Z" />
+      </g>
+      {/* torii */}
+      <g fill="#a81f2e">
+        <rect x="90" y="290" width="12" height="150" /><rect x="190" y="290" width="12" height="150" />
+        <path d="M64 276 C100 284 192 284 228 276 L224 290 L68 290 Z" fill="#0b0a1a" />
+        <rect x="76" y="300" width="140" height="10" />
+      </g>
+      {/* cherry branch */}
+      <g>
+        <path d="M800 40 C720 60 680 90 640 70 M700 64 C690 40 670 30 650 32" stroke="#14101f" strokeWidth="6" fill="none" strokeLinecap="round" />
+        <g fill="#ffb7c9">
+          {Array.from({ length: 26 }, (_, i) => <circle key={i} cx={640 + r() * 160} cy={20 + r() * 70} r={2.5 + r() * 3} opacity={0.6 + r() * 0.4} />)}
+        </g>
+      </g>
+      <g fill="#ffc8d6">
+        {Array.from({ length: 22 }, (_, i) => <ellipse key={i} cx={r() * W} cy={120 + r() * 340} rx="3" ry="1.6" transform={`rotate(${r() * 180})`} opacity={0.4 + r() * 0.5} />)}
+      </g>
+      <path d="M0 440 C140 425 300 450 460 436 S720 430 800 444 V500 H0 Z" fill="#07060f" />
+    </>
+  );
+}
+
 const SCENES: Record<string, (p: { id: string }) => React.ReactElement> = {
   "ancient-rome": Rome,
   "distant-future": Future,
   "parallel-present": Parallel,
   dystopia: Dystopia,
+  "elder-realm": Realm,
+  "victorian-london": London,
+  "age-of-pirates": Pirates,
+  "feudal-japan": Japan,
 };
 
 export function UniverseScene({ universeId, className = "", grain = true }: { universeId: string; className?: string; grain?: boolean }) {

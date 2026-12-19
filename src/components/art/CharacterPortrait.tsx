@@ -28,6 +28,10 @@ const RIM: Record<string, [string, string]> = {
   "distant-future": ["#5ff2ff", "#b7a1ed"],
   "parallel-present": ["#ffc0a8", "#7aa8ff"],
   dystopia: ["#ff3b4e", "#ff8a96"],
+  "elder-realm": ["#7dffc4", "#ffd36b"],
+  "victorian-london": ["#ffd98a", "#9fc7c9"],
+  "age-of-pirates": ["#ffc161", "#5fd3d8"],
+  "feudal-japan": ["#ff6b7a", "#ffc8d6"],
 };
 
 function Figure({ hair }: { hair: Hair }) {
@@ -107,6 +111,56 @@ function Accessories({ universeId, id }: { universeId: string; id: string }) {
           {Array.from({ length: 6 }, (_, i) => <line key={i} x1={170 + i * 12} y1="268" x2={170 + i * 12} y2="290" stroke="#ff3b4e" strokeOpacity="0.45" strokeWidth="2" />)}
           <rect x="226" y="414" width="74" height="10" rx="2" fill="#ff3b4e" filter={`url(#${id}-glow)`} />
           {Array.from({ length: 10 }, (_, i) => <rect key={i} x={230 + i * 7} y="416" width={i % 3 ? 2 : 4} height="6" fill="#2a0408" />)}
+        </g>
+      );
+    case "elder-realm":
+      return (
+        <g>
+          <path d="M60 500 C80 420 130 380 170 366 L200 392 L230 366 C270 380 320 420 340 500 Z" fill="#0f2a22" opacity="0.92" />
+          <path d="M170 366 L200 392 L230 366" fill="none" stroke="#ffd36b" strokeWidth="3" />
+          <circle cx="200" cy="398" r="9" fill="#2f9e6b" stroke="#ffd36b" strokeWidth="2.5" />
+          <path d="M140 196 L150 168 L168 188 L184 160 L200 184 L216 160 L232 188 L250 168 L260 196 C228 186 172 186 140 196 Z" fill="#ffd36b" stroke="#fff2c4" strokeWidth="1" />
+          <circle cx="200" cy="182" r="5" fill="#7dffc4" filter={`url(#${id}-glow)`} />
+          <circle cx="200" cy="182" r="3.5" fill="#c9ffe6" />
+        </g>
+      );
+    case "victorian-london":
+      return (
+        <g>
+          <path d="M40 500 C50 420 110 376 160 364 L200 470 L240 364 C290 376 350 420 360 500 Z" fill="#141c20" stroke="#9fc7c9" strokeOpacity="0.25" strokeWidth="2" />
+          <path d="M164 354 L200 372 L236 354 L230 380 L200 392 L170 380 Z" fill="#e9e2d2" />
+          <path d="M190 380 L200 420 L210 380 Z" fill="#7a2232" />
+          <path d="M226 432 C240 444 262 444 270 430" fill="none" stroke="#e1b65a" strokeWidth="2" />
+          <circle cx="272" cy="428" r="5" fill="#e1b65a" />
+          <rect x="146" y="60" width="108" height="92" rx="6" fill="#0a0e10" stroke="#9fc7c9" strokeOpacity="0.35" strokeWidth="2" />
+          <rect x="146" y="132" width="108" height="12" fill="#3a2a1a" />
+          <ellipse cx="200" cy="152" rx="86" ry="12" fill="#0a0e10" stroke="#9fc7c9" strokeOpacity="0.35" strokeWidth="2" />
+        </g>
+      );
+    case "age-of-pirates":
+      return (
+        <g>
+          <path d="M40 500 C50 420 110 376 160 364 L186 440 L200 500 Z M360 500 C350 420 290 376 240 364 L214 440 L200 500 Z" fill="#3a1d12" stroke="#ffc161" strokeOpacity="0.35" strokeWidth="2" />
+          {[400, 428, 456].map((y) => <circle key={y} cx="232" cy={y} r="4" fill="#e1b65a" />)}
+          <path d="M166 366 L200 420 L234 366" fill="none" stroke="#efe6d2" strokeWidth="6" />
+          <path d="M92 150 C120 126 160 136 200 124 C240 136 280 126 308 150 C290 162 272 160 262 150 C240 176 160 176 138 150 C128 160 110 162 92 150 Z" fill="#0d0a08" stroke="#ffc161" strokeOpacity="0.5" strokeWidth="2" />
+          <path d="M140 150 C150 110 250 110 260 150 C230 140 170 140 140 150 Z" fill="#0d0a08" />
+          <path d="M120 152 C160 164 240 164 280 152" fill="none" stroke="#e1b65a" strokeWidth="2" />
+        </g>
+      );
+    case "feudal-japan":
+      return (
+        <g>
+          <path d="M40 500 C50 420 110 376 160 364 L200 440 L240 364 C290 376 350 420 360 500 Z" fill="#1b1e3d" />
+          <path d="M160 364 L218 470" stroke="#f4eef2" strokeWidth="7" fill="none" />
+          <path d="M240 364 L190 450" stroke="#d1495b" strokeWidth="7" fill="none" />
+          <rect x="92" y="456" width="216" height="26" fill="#d1495b" />
+          <rect x="92" y="464" width="216" height="5" fill="#ffd36b" opacity="0.8" />
+          <g fill="#ffb7c9">
+            {[[86, 400], [104, 430], [300, 410], [318, 440], [120, 478]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="5" opacity="0.8" />)}
+          </g>
+          <path d="M236 128 L270 96" stroke="#ffd36b" strokeWidth="3" />
+          <circle cx="272" cy="94" r="6" fill="#d1495b" stroke="#ffd36b" strokeWidth="1.5" />
         </g>
       );
     default:

@@ -203,6 +203,138 @@ export const UNIVERSES: Universe[] = [
         "You are offered a perfect score — and a life of safety — in exchange for the memory of the person you love most. Do you sell it?",
     },
   },
+  {
+    id: "elder-realm",
+    name: "The Elder Realm",
+    shortName: "Realm",
+    tagline: "Crowns, sorcery and the last of the dragons.",
+    era: "An age of legend",
+    description:
+      "A realm of rival crowns, ancient magic and dragons that remember the world before kings. Discover who you became when the old powers woke.",
+    worldRules:
+      "Original high-fantasy world (no existing franchise, places or characters). Feudal kingdoms, guilds and temples. Magic is real but rare, costly and feared; dragons are few, old and intelligent. Politics and loyalty matter as much as swords. Not gratuitously violent.",
+    narrativeStyle: "Epic, mythic and intimate at once. Like a beloved fantasy saga told from inside one life.",
+    imageStyle:
+      "cinematic high-fantasy portrait, candlelit stone hall, embroidered cloak, soft magical glow, painterly realism, emerald and gold palette, 85mm, film grain",
+    palette: ["#2f9e6b", "#1a1440"],
+    glyph: "✶",
+    stats: [
+      { key: "renown", label: "Renown", description: "How far your name travels in song and rumour" },
+      { key: "magic", label: "Magic", description: "Your command of the old powers, and their hold on you" },
+      { key: "fealty", label: "Fealty", description: "Standing with the crown, the lords and your sworn allies" },
+      { key: "heart", label: "Heart", description: "The kindness and courage that power hasn't burned away" },
+    ],
+    mock: {
+      years: ["Year 412 of the Ember Crown", "The Third Winter of the Long Night", "Year 88 after the Sundering"],
+      locations: ["Highmere", "The Thornwood", "Castle Varrow", "The Ashen Isles", "Silverford"],
+      surnames: ["of Highmere", "Ashgrove", "Wyndham", "Blackwater", "Thornvale"],
+      occupations: ["Royal spellwright", "Dragon-keeper of the old roost", "Knight of the Ember Order", "Master of the queen's spies", "Wandering healer"],
+      positions: ["Sworn to the crown", "Exiled heir of a fallen house", "Guild-trained and ambitious", "Feared and quietly loved"],
+      titles: ["The Dragon's Last Friend", "The Spellwright of Highmere", "The Uncrowned Heir", "The Keeper of the Old Flame"],
+      mottos: ["Every spell is paid for.", "A crown is only as true as the hand beneath it.", "Even dragons remember kindness."],
+      dilemma:
+        "The last dragon offers you its power to end the war, but the magic will bind you to it for life. Do you accept, refuse, or bargain for something else?",
+    },
+  },
+  {
+    id: "victorian-london",
+    name: "Victorian London",
+    shortName: "London",
+    tagline: "Gaslight, fog and secrets behind every door.",
+    era: "1880s",
+    description:
+      "Inventors, detectives, scandal and steam. Step into the London of the 1880s, where fortunes are made in a night and reputations lost by morning.",
+    worldRules:
+      "Historically grounded London, 1870–1899. Real places, class divisions, industry, science and social reform. Real public figures may appear only distantly; the character is fictional. No magic or supernatural events. No existing fictional characters.",
+    narrativeStyle: "Atmospheric, witty and suspenseful. Like a gaslit literary mystery with a sharp heart.",
+    imageStyle:
+      "cinematic Victorian portrait, gaslight and fog, dark wool coat and high collar, brass details, sepia and teal grade, 85mm, film grain",
+    palette: ["#c9a25a", "#1d2d35"],
+    glyph: "⚙",
+    stats: [
+      { key: "standing", label: "Standing", description: "Your place in society, and who will receive you" },
+      { key: "wit", label: "Wit", description: "Your cleverness, knowledge and talent for discovery" },
+      { key: "fortune", label: "Fortune", description: "Money, property and credit with the banks" },
+      { key: "conscience", label: "Conscience", description: "How much you hold to what is right when no one is watching" },
+    ],
+    mock: {
+      years: ["1879", "1884", "1887", "1891", "1896"],
+      locations: ["Bloomsbury", "Whitechapel", "Mayfair", "The Royal Docks", "Covent Garden"],
+      surnames: ["Ashcombe", "Pemberton", "Holloway", "Fairweather", "Blackwood"],
+      occupations: ["Inventor of a new engine", "Private enquiry agent", "Surgeon at a teaching hospital", "Newspaper editor", "Shipping magnate's secret partner"],
+      positions: ["Self-made and watched closely", "Old family, little money", "Celebrated in the papers", "Respected and privately in debt"],
+      titles: ["The Inventor of Tomorrow", "The Detective of the Docks", "The Lady of Ink and Scandal", "The Engineer of Fog"],
+      mottos: ["Every secret has a price, and a buyer.", "Progress waits for no one.", "Truth is a light most prefer to keep dim."],
+      dilemma:
+        "Your rival's invention would change the world, and you have proof it was stolen from a dead friend. Expose it, take it for yourself, or bury it?",
+    },
+  },
+  {
+    id: "age-of-pirates",
+    name: "The Age of Pirates",
+    shortName: "Pirates",
+    tagline: "Salt, gold and freedom on the open sea.",
+    era: "1710s",
+    description:
+      "The Caribbean at the height of the Golden Age of Piracy. Merchants, navies and outlaws fight over the sea — and you have a ship.",
+    worldRules:
+      "Historically grounded Caribbean and Atlantic, 1700–1730. Real ports, empires, trade and naval politics; real pirates may appear only as distant figures. The character is fictional. No curses, monsters or magic. Danger is real but not gratuitously violent.",
+    narrativeStyle: "Swashbuckling, sun-scorched and bittersweet. Freedom, loyalty and the cost of both.",
+    imageStyle:
+      "cinematic golden-age-of-sail portrait, sunset over the Caribbean, weathered coat and tricorn, salt spray, warm amber and turquoise palette, 85mm, film grain",
+    palette: ["#e0913a", "#0f4c5c"],
+    glyph: "⚓",
+    stats: [
+      { key: "infamy", label: "Infamy", description: "How feared and famous your name is across the sea" },
+      { key: "crew", label: "Crew", description: "The loyalty of the people who sail with you" },
+      { key: "plunder", label: "Plunder", description: "Gold, cargo and the means to keep sailing" },
+      { key: "freedom", label: "Freedom", description: "How far you remain your own master" },
+    ],
+    mock: {
+      years: ["1712", "1716", "1718", "1721", "1724"],
+      locations: ["Nassau", "Port Royal", "Tortuga", "Havana", "The Spanish Main"],
+      surnames: ["Drayke", "Morrow", "Calloway", "Reyes", "Blackthorne"],
+      occupations: ["Captain of the Silver Gull", "Ship's navigator", "Privateer with a royal letter", "Smuggler of rum and secrets", "Quartermaster turned captain"],
+      positions: ["Wanted in three empires", "Pardoned and restless", "Elected by the crew", "Respected merchant by day"],
+      titles: ["The Captain Without a Flag", "The Navigator of Lost Charts", "The Terror of the Spanish Main", "The Pardoned Rogue"],
+      mottos: ["The sea takes no sides.", "A free life is a short life, and worth it.", "Every crew is a kingdom."],
+      dilemma:
+        "The governor offers a full pardon for you and your crew, but only if you hunt down the captain who once saved your life. Do you take it?",
+    },
+  },
+  {
+    id: "feudal-japan",
+    name: "Feudal Japan",
+    shortName: "Japan",
+    tagline: "Honour, duty and the price of both.",
+    era: "Edo period, 1600s–1700s",
+    description:
+      "Castle towns, merchant guilds, tea houses and the code of the samurai. Discover the life you lived in an age of peace built on a blade.",
+    worldRules:
+      "Historically grounded Edo-period Japan (1603–1800). Real places, the class system (samurai, farmers, artisans, merchants), the shogunate and domain politics. Real historical figures may appear only distantly; the character is fictional. No magic, spirits or ninja fantasy. Respectful of the culture.",
+    narrativeStyle: "Restrained, poetic and tense. Quiet scenes heavy with meaning, like classic Japanese cinema.",
+    imageStyle:
+      "cinematic Edo-period portrait, paper lantern light, layered silk kimono, cherry blossom or castle silhouette, ink-wash softness, crimson and indigo palette, 85mm, film grain",
+    palette: ["#d1495b", "#1b1e3d"],
+    glyph: "⛩",
+    stats: [
+      { key: "honour", label: "Honour", description: "Your reputation for integrity and duty" },
+      { key: "favour", label: "Favour", description: "Standing with your lord and the powerful" },
+      { key: "mastery", label: "Mastery", description: "Skill in your art, craft or blade" },
+      { key: "bonds", label: "Bonds", description: "The loyalty of family, friends and those who serve with you" },
+    ],
+    mock: {
+      years: ["1634", "1673", "1702", "1745", "1782"],
+      locations: ["Edo", "Kyoto", "Osaka", "Kanazawa", "Nagasaki"],
+      surnames: ["Takeda", "Mori", "Hayashi", "Kuroda", "Fujiwara"],
+      occupations: ["Retainer to a powerful daimyo", "Master swordsmith", "Rice merchant of Osaka", "Tea master to the court", "Physician trained in Dutch medicine"],
+      positions: ["Samurai of modest rank", "Wealthy merchant without status", "Masterless and free", "Trusted adviser to a lord"],
+      titles: ["The Blade That Waited", "The Merchant of Osaka", "The Tea Master's Secret", "The Ronin of the Northern Road"],
+      mottos: ["The bamboo that bends does not break.", "Duty is heavier than a mountain.", "Patience is a sharper blade."],
+      dilemma:
+        "Your lord orders you to betray a friend accused of plotting against the shogunate. Obey, warn your friend, or find a third path that risks everything?",
+    },
+  },
 ];
 
 export function getUniverse(id: string): Universe | undefined {

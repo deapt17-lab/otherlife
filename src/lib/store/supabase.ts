@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { AdminStats, Repository } from "./types";
 import type { GenerationLogRecord, LifeEventRecord, LifeRecord, ProfileRecord, PurchaseRecord, SubscriptionRecord, SubscriptionSnapshot, UserRecord } from "../types";
 import { subscriptionStats } from "./memory";
+import { getUniverse } from "../universes";
 
 function must<T>(r: { data: T | null; error: { message: string } | null }): T {
   if (r.error) throw new Error(`Supabase: ${r.error.message}`);
@@ -63,10 +64,18 @@ export class SupabaseRepository implements Repository {
   }
 
   async createLife(i: Parameters<Repository["createLife"]>[0]) {
-    return must(await this.db.from("alternate_lives").insert({
+    const insert = () => this.db.from("alternate_lives").insert({
       user_id: i.userId, profile_id: i.profileId, universe_id: i.universeId,
       character_name: i.identity.characterName, character_title: i.identity.characterTitle, free_identity: i.identity,
-    }).select().single()) as LifeRecord;
+    }).select().single();
+    let r = await insert();
+    // A universe added in code but not yet in the universes table: register it once and retry.
+    // (The caller has already checked the id against the catalogue.)
+    if (r.error?.code === "23503" && /universe/i.test(r.error.message)) {
+      must(await this.db.from("universes").upsert({ id: i.universeId, name: getUniverse(i.universeId)?.name ?? i.universeId }, { onConflict: "id", ignoreDuplicates: true }));
+      r = await insert();
+    }
+    return must(r) as LifeRecord;
   }
   async getLife(id: string) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
