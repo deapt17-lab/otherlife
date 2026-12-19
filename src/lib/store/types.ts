@@ -1,7 +1,7 @@
 import type { FreeIdentity } from "../schemas";
 import type {
   GenerationLogRecord, LifeRecord, NewProfile, PremiumStatus, ProductId,
-  ProfileRecord, PurchaseRecord, UserRecord,
+  ProfileRecord, PurchaseRecord, SubscriptionRecord, SubscriptionSnapshot, UserRecord,
 } from "../types";
 
 export interface AdminStats {
@@ -11,6 +11,9 @@ export interface AdminStats {
   premiumLives: number;
   purchasesPaid: number;
   revenueByCurrency: Record<string, number>;
+  activeSubscribers: number;
+  /** Monthly recurring revenue in minor units, yearly plans counted at 1/12. */
+  mrrByCurrency: Record<string, number>;
   aiCostUsdTotal: number;
   aiCostUsdToday: number;
   generationErrors: number;
@@ -59,6 +62,15 @@ export interface Repository {
   /** Atomically move pending -> paid. Returns the record only for the caller that won. */
   markPurchasePaid(sessionId: string, paymentId: string | null): Promise<PurchaseRecord | null>;
   setPurchaseStatus(sessionId: string, status: PurchaseRecord["status"]): Promise<void>;
+
+  // subscriptions
+  /** All of a user's subscriptions, newest first. */
+  listSubscriptionsByUser(userId: string): Promise<SubscriptionRecord[]>;
+  getSubscriptionByProviderId(providerSubscriptionId: string): Promise<SubscriptionRecord | null>;
+  /** Insert or update by provider_subscription_id. Allowance counters are preserved. */
+  upsertSubscription(snapshot: SubscriptionSnapshot & { user_id: string }): Promise<SubscriptionRecord>;
+  /** Atomically use one included dossier in the allowance window. Returns false when none are left. */
+  consumePlusDossier(subscriptionId: string, windowStart: string, limit: number): Promise<boolean>;
 
   // generation logs / cost control
   logGeneration(log: Omit<GenerationLogRecord, "id" | "created_at">): Promise<void>;

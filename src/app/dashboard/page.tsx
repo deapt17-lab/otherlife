@@ -1,18 +1,23 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { SaveEmail } from "@/components/SaveEmail";
 import { getRepository } from "@/lib/store";
 import { getCurrentUser } from "@/lib/session";
 import { getUniverse } from "@/lib/universes";
 import { DeleteData } from "./DeleteData";
+import { PlusPanel } from "./PlusPanel";
 
 export const metadata = { title: "My lives", robots: { index: false } };
 
 async function Lives() {
+  await connection();
   const user = await getCurrentUser();
   const lives = user ? await getRepository().listLivesByUser(user.id) : [];
   if (!user || lives.length === 0) {
     return (
+      <>
+      {user && <PlusPanel user={user} />}
       <div className="glass mt-10 rounded-3xl p-10 text-center">
         <p className="font-display text-3xl">No other lives… yet.</p>
         <p className="mt-2 text-offwhite/65">Discover your first one, or recover lives you saved with your email.</p>
@@ -21,6 +26,7 @@ async function Lives() {
           <Link href="/recover" className="btn-ghost">Recover my lives</Link>
         </div>
       </div>
+      </>
     );
   }
   return (
@@ -29,6 +35,7 @@ async function Lives() {
         {user.email ? <>Saved to <span className="text-offwhite">{user.email}</span></> : "Saved on this device only."}
         {user.credits > 0 && <> · <span className="text-lavender">{user.credits} Multiverse unlocks remaining</span></>}
       </p>
+      <PlusPanel user={user} />
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
         {lives.map((l) => {
           const u = getUniverse(l.universe_id)!;

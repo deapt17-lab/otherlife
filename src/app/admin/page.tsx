@@ -26,6 +26,8 @@ async function AdminContent() {
         <Stat label="Premium lives" value={s.premiumLives} />
         <Stat label="Paid purchases" value={s.purchasesPaid} />
         <Stat label="Revenue" value={revenue} />
+        <Stat label="Otherlife+ members" value={s.activeSubscribers} />
+        <Stat label="MRR" value={Object.entries(s.mrrByCurrency).map(([c, a]) => formatPrice(a, c)).join(" + ") || "—"} />
         <Stat label="AI cost today" value={`$${s.aiCostUsdToday.toFixed(2)} / $${config.aiDailyBudgetUsd()}`} />
         <Stat label="AI cost total" value={`$${s.aiCostUsdTotal.toFixed(2)}`} />
         <Stat label="Conversion" value={s.lives ? `${((s.premiumLives / s.lives) * 100).toFixed(1)}%` : "—"} />

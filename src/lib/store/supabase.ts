@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { AdminStats, Repository } from "./types";
-import type { GenerationLogRecord, LifeRecord, ProfileRecord, PurchaseRecord, UserRecord } from "../types";
+import type { GenerationLogRecord, LifeRecord, ProfileRecord, PurchaseRecord, SubscriptionRecord, SubscriptionSnapshot, UserRecord } from "../types";
+import { subscriptionStats } from "./memory";
 
 function must<T>(r: { data: T | null; error: { message: string } | null }): T {
   if (r.error) throw new Error(`Supabase: ${r.error.message}`);
@@ -99,6 +100,21 @@ export class SupabaseRepository implements Repository {
     must(await this.db.from("purchases").update({ status }).eq("provider_session_id", sessionId));
   }
 
+  async listSubscriptionsByUser(userId: string) {
+    return must(await this.db.from("subscriptions").select().eq("user_id", userId).order("created_at", { ascending: false }).limit(20)) as SubscriptionRecord[];
+  }
+  async getSubscriptionByProviderId(id: string) {
+    return must(await this.db.from("subscriptions").select().eq("provider_subscription_id", id).maybeSingle()) as SubscriptionRecord | null;
+  }
+  async upsertSubscription(snap: SubscriptionSnapshot & { user_id: string }) {
+    return must(await this.db.from("subscriptions")
+      .upsert({ ...snap, updated_at: new Date().toISOString() }, { onConflict: "provider_subscription_id" })
+      .select().single()) as SubscriptionRecord;
+  }
+  async consumePlusDossier(subscriptionId: string, windowStart: string, limit: number) {
+    return Boolean(must(await this.db.rpc("consume_plus_dossier", { p_sub: subscriptionId, p_window: windowStart, p_limit: limit })));
+  }
+
   async logGeneration(log: Omit<GenerationLogRecord, "id" | "created_at">) {
     must(await this.db.from("generation_logs").insert(log));
   }
@@ -130,6 +146,13 @@ export class SupabaseRepository implements Repository {
     return this.db.storage.from("portraits").getPublicUrl(path).data.publicUrl;
   }
 
+  private async subscriptionStats() {
+    const r = await this.db.from("subscriptions").select("plan, status, current_period_end").gt("current_period_end", new Date().toISOString()).limit(100000);
+    // Until migration 0004 has run the table doesn't exist; report zero rather than breaking the admin page.
+    if (r.error) return { activeSubscribers: 0, mrrByCurrency: {} };
+    return subscriptionStats(r.data as Pick<SubscriptionRecord, "plan" | "status" | "current_period_end">[]);
+  }
+
   async adminStats(): Promise<AdminStats> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const count = async (table: string, f?: (q: any) => any) => {
@@ -151,6 +174,7 @@ export class SupabaseRepository implements Repository {
       premiumLives: await count("alternate_lives", (q) => q.eq("premium_status", "ready")),
       purchasesPaid: paid.length,
       revenueByCurrency,
+      ...(await this.subscriptionStats()),
       aiCostUsdTotal: await this.sumGenerationCostSince("1970-01-01T00:00:00Z"),
       aiCostUsdToday: await this.sumGenerationCostSince(today.toISOString()),
       generationErrors: await count("generation_logs", (q) => q.eq("status", "error")),

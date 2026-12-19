@@ -5,6 +5,8 @@ import { UniverseCard } from "@/components/UniverseCard";
 import { EXAMPLE_DOSSIER, EXAMPLE_IDENTITY } from "@/lib/example";
 import { PRODUCTS, formatPrice } from "@/lib/payments/products";
 import { UNIVERSES } from "@/lib/universes";
+import { config } from "@/lib/env";
+import { PLANS, PLUS_FEATURES } from "@/lib/subscriptions/plans";
 
 const HERO_CHARACTERS: { universeId: string; hair: Hair; title: string; name: string; meta: string; style: React.CSSProperties; delay: string }[] = [
   { universeId: "distant-future", hair: "long", title: "The Gardener of Mars", name: "Priya Halden", meta: "2186 · Olympus Terrace", style: { left: "0%", top: "12%", rotate: "-7deg" }, delay: "0s" },
@@ -171,6 +173,19 @@ export default function Home() {
             </div>
           ))}
         </div>
+        {config.plusEnabled() && (
+          <Link href="/plus" className="mt-6 flex flex-col gap-4 rounded-3xl border border-lavender/40 bg-gradient-to-r from-cosmic/25 to-transparent p-8 transition hover:border-lavender md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="eyebrow">Otherlife+</p>
+              <h3 className="mt-1 font-display text-3xl">Live your other lives, chapter by chapter</h3>
+              <p className="mt-2 text-offwhite/70">{PLUS_FEATURES.slice(0, 3).join(" · ")}</p>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="text-3xl font-semibold">{formatPrice(PLANS.plus_monthly.amount, PLANS.plus_monthly.currency)}<span className="text-base font-normal text-offwhite/60">/month</span></p>
+              <p className="text-sm text-offwhite/60">or {formatPrice(PLANS.plus_yearly.amount, PLANS.plus_yearly.currency)}/year · cancel anytime</p>
+            </div>
+          </Link>
+        )}
       </section>
 
       {/* Final CTA */}

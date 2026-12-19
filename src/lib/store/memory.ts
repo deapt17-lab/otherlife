@@ -3,20 +3,22 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { AdminStats, Repository } from "./types";
 import type {
-  GenerationLogRecord, LifeRecord, ProfileRecord, PurchaseRecord, UserRecord,
+  GenerationLogRecord, LifeRecord, ProfileRecord, PurchaseRecord, SubscriptionRecord, SubscriptionSnapshot, UserRecord,
 } from "../types";
+import { PLANS, isSubscriptionActive } from "../subscriptions/plans";
 
 interface State {
   users: Record<string, UserRecord>;
   profiles: Record<string, ProfileRecord>;
   lives: Record<string, LifeRecord>;
   purchases: Record<string, PurchaseRecord>;
+  subscriptions: Record<string, SubscriptionRecord>;
   logs: GenerationLogRecord[];
   universes: Record<string, { active: boolean }>;
   blobs: Record<string, { data: string; contentType: string }>;
 }
 
-const empty = (): State => ({ users: {}, profiles: {}, lives: {}, purchases: {}, logs: [], universes: {}, blobs: {} });
+const empty = (): State => ({ users: {}, profiles: {}, lives: {}, purchases: {}, subscriptions: {}, logs: [], universes: {}, blobs: {} });
 const now = () => new Date().toISOString();
 const clone = <T>(v: T): T => structuredClone(v);
 
@@ -61,6 +63,7 @@ export class MemoryRepository implements Repository {
     for (const l of Object.values(this.s.lives)) if (l.user_id === fromId) l.user_id = toId;
     for (const p of Object.values(this.s.profiles)) if (p.user_id === fromId) p.user_id = toId;
     for (const p of Object.values(this.s.purchases)) if (p.user_id === fromId) p.user_id = toId;
+    for (const x of Object.values(this.s.subscriptions)) if (x.user_id === fromId) x.user_id = toId;
     to.credits += from.credits;
     delete this.s.users[fromId];
     this.save();
@@ -140,6 +143,33 @@ export class MemoryRepository implements Repository {
     if (p) { p.status = status; this.save(); }
   }
 
+  async listSubscriptionsByUser(userId: string) {
+    return Object.values(this.s.subscriptions).filter((x) => x.user_id === userId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at)).map(clone);
+  }
+  async getSubscriptionByProviderId(id: string) {
+    const x = Object.values(this.s.subscriptions).find((r) => r.provider_subscription_id === id);
+    return x ? clone(x) : null;
+  }
+  async upsertSubscription(snap: SubscriptionSnapshot & { user_id: string }) {
+    const existing = Object.values(this.s.subscriptions).find((r) => r.provider_subscription_id === snap.provider_subscription_id);
+    const t = now();
+    if (existing) {
+      Object.assign(existing, snap, { updated_at: t });
+      this.save(); return clone(existing);
+    }
+    const r: SubscriptionRecord = { ...snap, id: randomUUID(), dossiers_used: 0, dossiers_period_start: null, created_at: t, updated_at: t };
+    this.s.subscriptions[r.id] = r; this.save(); return clone(r);
+  }
+  async consumePlusDossier(subscriptionId: string, windowStart: string, limit: number) {
+    const x = this.s.subscriptions[subscriptionId];
+    if (!x) return false;
+    const same = x.dossiers_period_start === windowStart;
+    if (same && x.dossiers_used >= limit) return false;
+    x.dossiers_used = same ? x.dossiers_used + 1 : 1;
+    x.dossiers_period_start = windowStart; x.updated_at = now(); this.save(); return true;
+  }
+
   async logGeneration(log: Omit<GenerationLogRecord, "id" | "created_at">) {
     this.s.logs.push({ ...log, id: randomUUID(), created_at: now() });
     if (this.s.logs.length > 5000) this.s.logs.splice(0, this.s.logs.length - 5000);
@@ -189,6 +219,7 @@ export class MemoryRepository implements Repository {
       premiumLives: lives.filter((l) => l.premium_status === "ready").length,
       purchasesPaid: paid.length,
       revenueByCurrency,
+      ...subscriptionStats(Object.values(this.s.subscriptions)),
       aiCostUsdTotal: this.s.logs.reduce((a, l) => a + l.estimated_cost_usd, 0),
       aiCostUsdToday: await this.sumGenerationCostSince(today.toISOString()),
       generationErrors: this.s.logs.filter((l) => l.status === "error").length,
@@ -197,6 +228,17 @@ export class MemoryRepository implements Repository {
       recentLogs: [...this.s.logs].reverse().slice(0, 30).map(clone),
     };
   }
+}
+
+export function subscriptionStats(subs: Pick<SubscriptionRecord, "plan" | "status" | "current_period_end">[]) {
+  const active = subs.filter((x) => isSubscriptionActive(x));
+  const mrrByCurrency: Record<string, number> = {};
+  for (const x of active) {
+    const plan = PLANS[x.plan];
+    if (!plan) continue;
+    mrrByCurrency[plan.currency] = (mrrByCurrency[plan.currency] ?? 0) + Math.round(plan.interval === "year" ? plan.amount / 12 : plan.amount);
+  }
+  return { activeSubscribers: active.length, mrrByCurrency };
 }
 
 /** Structural check (class identity can differ across server bundles in dev). */

@@ -50,6 +50,9 @@ export const config = {
   stripeWebhookSecret: () => str("STRIPE_WEBHOOK_SECRET"),
   allowMockPayments: () => !isProduction || str("ALLOW_MOCK_PAYMENTS") === "true",
 
+  /** Otherlife+ memberships. Off until the interactive mode it's sold on is live. */
+  plusEnabled: () => str("PLUS_ENABLED", isProduction ? "false" : "true") === "true",
+
   resendApiKey: () => str("RESEND_API_KEY"),
   emailFrom: () => str("EMAIL_FROM", "Otherlife <hello@example.com>"),
 

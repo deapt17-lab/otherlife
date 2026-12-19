@@ -1,19 +1,25 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { Portal } from "@/components/Portal";
 import { getRepository } from "@/lib/store";
 import { toLifeView } from "@/lib/services/lives";
 import { getCurrentUser } from "@/lib/session";
 import { Dossier } from "./Dossier";
+import { config } from "@/lib/env";
+import { getPlusStatus } from "@/lib/services/subscriptions";
 
 export const metadata = { title: "Your Otherlife", robots: { index: false } };
 
 async function LifeContent({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
   const [life, user] = await Promise.all([getRepository().getLife(id), getCurrentUser()]);
   if (!life) notFound();
   if (!user || life.user_id !== user.id) redirect(`/share/${id}`);
-  return <Dossier initial={toLifeView(life, user.id)} credits={user.credits} hasEmail={!!user.email} />;
+  const ps = await getPlusStatus(user);
+  const plus = { enabled: config.plusEnabled(), active: ps.active, dossiersLeft: ps.dossiersLeft };
+  return <Dossier initial={toLifeView(life, user.id)} credits={user.credits} hasEmail={!!user.email} plus={plus} />;
 }
 
 export default function LifePage(props: PageProps<"/life/[id]">) {

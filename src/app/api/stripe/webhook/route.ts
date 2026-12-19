@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { config } from "@/lib/env";
 import { fulfillCheckout } from "@/lib/payments/fulfill";
-import { getStripe } from "@/lib/payments/provider";
+import { getStripe, snapshotFromStripe } from "@/lib/payments/provider";
+import { syncSubscription } from "@/lib/services/subscriptions";
 import { getRepository } from "@/lib/store";
 
 /**
@@ -27,6 +28,15 @@ export async function POST(req: Request) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {
         const s = event.data.object as Stripe.Checkout.Session;
+        if (s.mode === "subscription") {
+          // Memberships: read the subscription itself (its metadata names the member).
+          const subId = typeof s.subscription === "string" ? s.subscription : s.subscription?.id;
+          if (subId && s.status === "complete") {
+            const snap = snapshotFromStripe(await getStripe().subscriptions.retrieve(subId));
+            if (snap) await syncSubscription({ ...snap, user_id: snap.user_id ?? s.metadata?.userId ?? null });
+          }
+          break;
+        }
         if (s.payment_status !== "paid") break;
         const result = await fulfillCheckout({
           sessionId: s.id,
@@ -44,6 +54,20 @@ export async function POST(req: Request) {
         const s = event.data.object as Stripe.Checkout.Session;
         const p = await getRepository().getPurchaseBySession(s.id);
         if (p?.status === "pending") await getRepository().setPurchaseStatus(s.id, "failed");
+        break;
+      }
+      case "customer.subscription.created":
+      case "customer.subscription.updated":
+      case "customer.subscription.deleted":
+      case "customer.subscription.paused":
+      case "customer.subscription.resumed": {
+        const snap = snapshotFromStripe(event.data.object as Stripe.Subscription);
+        if (snap) await syncSubscription(snap);
+        break;
+      }
+      case "invoice.payment_failed": {
+        const inv = event.data.object as Stripe.Invoice;
+        console.info(`[stripe] renewal payment failed for customer ${String(inv.customer)}; Stripe will retry and send subscription updates`);
         break;
       }
       case "charge.refunded": {

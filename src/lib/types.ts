@@ -2,6 +2,7 @@ import type { FreeIdentity, PremiumDossier, ProfileInput } from "./schemas";
 
 export type PremiumStatus = "locked" | "paid" | "generating" | "ready" | "failed";
 export type ProductId = "premium" | "multiverse";
+export type PlanId = "plus_monthly" | "plus_yearly";
 export type PurchaseStatus = "pending" | "paid" | "refunded" | "failed";
 
 export interface UserRecord {
@@ -51,7 +52,7 @@ export interface PurchaseRecord {
   user_id: string;
   life_id: string;
   product: ProductId;
-  provider: "stripe" | "mock" | "credit";
+  provider: "stripe" | "mock" | "credit" | "subscription";
   provider_session_id: string;
   provider_payment_id: string | null;
   amount: number;
@@ -59,6 +60,30 @@ export interface PurchaseRecord {
   status: PurchaseStatus;
   created_at: string;
 }
+
+/** Mirror of the provider's subscription, kept in sync by the webhook and the return-from-checkout confirmation. */
+export interface SubscriptionRecord {
+  id: string;
+  user_id: string;
+  provider: "stripe" | "mock";
+  provider_customer_id: string | null;
+  provider_subscription_id: string;
+  plan: PlanId;
+  /** Provider status: active, trialing, past_due, canceled, incomplete, unpaid, … */
+  status: string;
+  current_period_start: string;
+  current_period_end: string;
+  cancel_at_period_end: boolean;
+  /** Premium dossiers unlocked in the allowance window that starts at dossiers_period_start. */
+  dossiers_used: number;
+  dossiers_period_start: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type SubscriptionSnapshot = Pick<SubscriptionRecord,
+  "provider" | "provider_customer_id" | "provider_subscription_id" | "plan" | "status" |
+  "current_period_start" | "current_period_end" | "cancel_at_period_end"> & { user_id: string | null };
 
 export interface GenerationLogRecord {
   id: string;

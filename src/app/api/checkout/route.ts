@@ -8,11 +8,14 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { randomToken } from "@/lib/crypto";
 import { getRepository } from "@/lib/store";
 import { getCurrentUser } from "@/lib/session";
+import { unlockWithPlus } from "@/lib/services/subscriptions";
 
 const Body = z.object({
   lifeId: z.string().uuid(),
   product: z.enum(["premium", "multiverse"]),
   useCredit: z.boolean().optional(),
+  /** Use one of an Otherlife+ member's included monthly dossiers. */
+  usePlus: z.boolean().optional(),
 });
 
 export async function POST(req: Request) {
@@ -29,6 +32,11 @@ export async function POST(req: Request) {
     if (life.premium_status !== "locked") return NextResponse.json({ alreadyUnlocked: true, url: `/life/${life.id}` });
 
     const product = getProduct(body.product)!;
+
+    if (body.usePlus) {
+      await unlockWithPlus(user, life);
+      return NextResponse.json({ url: `/life/${life.id}?checkout=success` });
+    }
 
     // Spend a Multiverse Pack credit instead of paying again.
     if (body.useCredit) {

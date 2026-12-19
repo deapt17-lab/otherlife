@@ -36,14 +36,16 @@ function Locked({ label }: { label: string }) {
   );
 }
 
-function UnlockPanel({ lifeId, credits }: { lifeId: string; credits: number }) {
+export interface PlusOffer { enabled: boolean; active: boolean; dossiersLeft: number }
+
+function UnlockPanel({ lifeId, credits, plus }: { lifeId: string; credits: number; plus: PlusOffer }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function buy(product: "premium" | "multiverse", useCredit = false) {
-    setBusy(useCredit ? "credit" : product); setError(null);
-    track("checkout_started", { product, useCredit });
-    const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lifeId, product, useCredit }) });
+  async function buy(product: "premium" | "multiverse", useCredit = false, usePlus = false) {
+    setBusy(usePlus ? "plus" : useCredit ? "credit" : product); setError(null);
+    track("checkout_started", { product, useCredit, usePlus });
+    const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lifeId, product, useCredit, usePlus }) });
     const json = await res.json().catch(() => ({}));
     if (!res.ok || !json.url) { setBusy(null); setError(json?.error?.message ?? "Could not start checkout"); return; }
     window.location.href = json.url;
@@ -55,6 +57,14 @@ function UnlockPanel({ lifeId, credits }: { lifeId: string; credits: number }) {
       <h2 className="mt-2 font-display text-4xl">Unlock the complete dossier</h2>
       <p className="mt-2 text-offwhite/70">Your full biography, character portrait, timeline, relationships, defining decisions and a philosophical reflection on the life you never lived.</p>
       <Link href="/example" target="_blank" className="mt-2 inline-block text-sm text-lavender hover:text-offwhite">See a complete example dossier →</Link>
+      {plus.active && plus.dossiersLeft > 0 && (
+        <button className="btn-primary mt-6 w-full" disabled={!!busy} onClick={() => buy("premium", false, true)}>
+          {busy === "plus" ? "Unlocking…" : `Unlock with Otherlife+ (${plus.dossiersLeft} left this month)`}
+        </button>
+      )}
+      {plus.active && plus.dossiersLeft === 0 && (
+        <p className="mt-6 text-center text-sm text-offwhite/60">You&apos;ve used this month&apos;s Otherlife+ dossiers — they refresh soon, or unlock this one below.</p>
+      )}
       {credits > 0 && (
         <button className="btn-primary mt-6 w-full" disabled={!!busy} onClick={() => buy("premium", true)}>
           {busy === "credit" ? "Unlocking…" : `Use 1 of your ${credits} Multiverse unlocks`}
@@ -74,13 +84,18 @@ function UnlockPanel({ lifeId, credits }: { lifeId: string; credits: number }) {
           </div>
         ))}
       </div>
+      {plus.enabled && !plus.active && (
+        <Link href="/plus" className="mt-4 block rounded-2xl border border-lavender/30 p-4 text-sm transition hover:border-lavender">
+          <span className="text-lavender">✦ Otherlife+</span> — 3 dossiers every month and live every life interactively, from A$7.99/month. →
+        </Link>
+      )}
       {error && <p className="mt-3 text-sm text-red-300">{error}</p>}
       <p className="mt-4 text-center text-xs text-offwhite/45">Secure payment by Stripe · One-time purchase · Prices in AUD</p>
     </section>
   );
 }
 
-export function Dossier({ initial, credits, hasEmail }: { initial: LifeView; credits: number; hasEmail: boolean }) {
+export function Dossier({ initial, credits, hasEmail, plus }: { initial: LifeView; credits: number; hasEmail: boolean; plus: PlusOffer }) {
   const router = useRouter();
   const search = useSearchParams();
   const [life, setLife] = useState(initial);
@@ -191,7 +206,7 @@ export function Dossier({ initial, credits, hasEmail }: { initial: LifeView; cre
         {/* Premium area */}
         {life.premiumStatus === "locked" && (
           <>
-            <UnlockPanel lifeId={life.id} credits={credits} />
+            <UnlockPanel lifeId={life.id} credits={credits} plus={plus} />
             <Locked label="Timeline of major life events" />
             <Locked label="Relationships & rivals" />
             <Locked label="Philosophical reflection" />

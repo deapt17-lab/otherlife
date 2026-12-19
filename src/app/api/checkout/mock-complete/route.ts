@@ -5,6 +5,7 @@ import { assertSameOrigin, handleRouteError, jsonError, readJson } from "@/lib/h
 import { fulfillCheckout } from "@/lib/payments/fulfill";
 import { getRepository } from "@/lib/store";
 import { getCurrentUser } from "@/lib/session";
+import { completeMockPlusCheckout } from "@/lib/services/subscriptions";
 
 /** Development-only stand-in for Stripe's hosted checkout. Disabled in production. */
 export async function POST(req: Request) {
@@ -13,6 +14,11 @@ export async function POST(req: Request) {
     assertSameOrigin(req);
     const { sessionId } = z.object({ sessionId: z.string().startsWith("mock_").max(100) }).parse(await readJson(req));
     const user = await getCurrentUser();
+    if (sessionId.startsWith("mock_sub_")) {
+      if (!user) return jsonError("Not found", 404, "not_found");
+      await completeMockPlusCheckout(sessionId, user);
+      return NextResponse.json({ status: "fulfilled", plus: true });
+    }
     const purchase = await getRepository().getPurchaseBySession(sessionId);
     if (!user || !purchase || purchase.user_id !== user.id) return jsonError("Not found", 404, "not_found");
     const r = await fulfillCheckout({ sessionId, paymentId: `mock_pi_${sessionId.slice(5)}`, amountTotal: purchase.amount, currency: purchase.currency });
