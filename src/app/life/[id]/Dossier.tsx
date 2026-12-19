@@ -200,7 +200,11 @@ export function Dossier({ initial, credits, hasEmail, plus }: { initial: LifeVie
 
         <Section eyebrow="The pivotal decision">
           <p className="text-lg text-offwhite/85">{id.pivotalDecision}</p>
-          <Link href={`/life/${life.id}/play`} className="mt-4 inline-block text-sm text-lavender hover:text-offwhite">Live this decision → <span className="text-offwhite/45">(interactive lives coming soon)</span></Link>
+          {plus.enabled ? (
+            <Link href={`/life/${life.id}/play`} className="btn-primary mt-6">Live this life → <span className="font-normal opacity-80">first chapter free</span></Link>
+          ) : (
+            <Link href={`/life/${life.id}/play`} className="mt-4 inline-block text-sm text-lavender hover:text-offwhite">Live this decision → <span className="text-offwhite/45">(interactive lives coming soon)</span></Link>
+          )}
         </Section>
 
         {/* Premium area */}

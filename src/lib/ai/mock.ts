@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { FreeIdentity, ProfileInput } from "../schemas";
 import type { Universe } from "../universes";
-import type { NarrativeContext, NarrativeProvider } from "./types";
+import type { ChapterRequest, NarrativeContext, NarrativeProvider } from "./types";
 
 /** Deterministic pseudo-random generator seeded from a string. */
 export function seededRandom(seed: string) {
@@ -105,6 +105,59 @@ function buildDossier(u: Universe, p: ProfileInput, id: FreeIdentity) {
   };
 }
 
+const SCENES = [
+  { title: "A Door Left Open", hook: "A stranger offers you a way out of the life you were born into", choices: ["Take the offer and leave tonight", "Refuse and stay with the people who raised you", "Ask for time, and spy on the stranger first"] },
+  { title: "The First Test", hook: "Your new patron asks you to carry a sealed message you were told never to read", choices: ["Deliver it unopened", "Read it before you hand it over", "Deliver a copy and keep the original"] },
+  { title: "Rivals at the Gate", hook: "A rival publicly accuses you of a mistake that was not yours", choices: ["Answer the accusation in public", "Find out who is really behind it", "Let it pass and outwork them"] },
+  { title: "The Price of Rising", hook: "Advancement is offered, if you will vouch for something you know is false", choices: ["Vouch for it and rise", "Refuse and accept the consequences", "Vouch for it, then quietly undo the harm"] },
+  { title: "The Pivotal Night", hook: "Everything you have built is at risk, and only one person can be protected", choices: ["Protect the people you love", "Protect what you have built", "Gamble everything on a third way"] },
+  { title: "What the Storm Leaves", hook: "In the aftermath, an old friend comes asking for the help you once promised", choices: ["Keep the promise, whatever it costs", "Help, but on your own terms", "Turn them away to protect yourself"] },
+  { title: "The Reckoning", hook: "Someone you wronged long ago returns with the power to ruin you", choices: ["Confess and ask forgiveness", "Bargain with what they want", "Fight to keep what you have"] },
+  { title: "The Last Choice", hook: "Old now, you must decide who will carry on your work", choices: ["Choose the one most like you", "Choose the one who challenged you most", "Let the work end with you"] },
+];
+
+function mockChapter(r: ChapterRequest) {
+  const rand = seededRandom(`${r.seed}|${r.chapter}|${r.choice?.text ?? ""}`);
+  const first = r.identity.characterName.split(" ")[0];
+  const place = r.identity.location;
+  const keys = r.stats.map((s) => s.key);
+  const statChanges = r.choice ? [
+    { stat: rand.pick(keys), delta: Math.round(rand.next() * 16) - 6 },
+    { stat: rand.pick(keys), delta: Math.round(rand.next() * 12) - 8 },
+  ] : [];
+  const someone = r.bonds[0]?.name ?? r.dossier?.relationships[0]?.name ?? "Livia";
+  const bondChanges = r.choice
+    ? [{ name: someone, role: r.bonds[0]?.role ?? "Friend", delta: Math.round(rand.next() * 20) - 8 }]
+    : r.bonds.length ? [] : [{ name: someone, role: "Oldest friend", delta: 15 }];
+  const recap = r.current && r.choice ? `In "${r.current.title}" you chose to ${r.choice.text.charAt(0).toLowerCase()}${r.choice.text.slice(1).replace(/\.$/, "")}, and ${place} noticed.` : "";
+  const outcome = r.choice
+    ? `You ${r.choice.custom ? "try something no one expected: " : "decide: "}${r.choice.text.replace(/\.$/, "")}. The consequences arrive faster than you imagined. Some doors close quietly behind you; others open onto rooms you did not know existed. ${someone} watches you differently now, and you realise that in ${place}, every choice is remembered by someone.`
+    : "";
+  if (r.final) {
+    return {
+      previousRecap: recap, outcome, statChanges, bondChanges, chapter: null,
+      ending: {
+        title: `The Legacy of ${first}`,
+        epilogue: `The years after that last choice were quieter than the ones before, but no less full. You lived long enough to see what your decisions had built and what they had cost. In ${place}, people still argue about you: some call you a builder, some a survivor, a few a fool who could have had more. ${someone} was there near the end, which mattered more than anything you had won. When you finally looked back, the life did not look like a straight road. It looked like a series of doors, each opened by a choice only you could have made, and each one leading somewhere you could not have reached any other way. It was, in the end, unmistakably yours.`,
+        legacy: `${first} is remembered as someone who chose, again and again, and lived with every choice.`,
+      },
+    };
+  }
+  const scene = SCENES[(r.chapter - 1) % SCENES.length];
+  const prevAge = r.current?.age ?? 15;
+  const age = r.current ? prevAge + 3 + Math.floor(rand.next() * 6) : 17 + Math.floor(rand.next() * 4);
+  const text = [
+    `${place}. You are ${age}, and the world has begun to notice you. ${r.stage === "Beginnings" ? "You have spent your youth watching those with power and wondering what it would take to stand among them." : `The choices you have made so far follow you through every street and every room.`}`,
+    `${scene.hook}. ${someone} is the only one you could tell, and even that feels like a risk. The air feels heavy with what happens next.`,
+    `Whatever you choose tonight, there will be no taking it back.`,
+  ].join("\n\n");
+  return {
+    previousRecap: recap, outcome, statChanges, bondChanges,
+    chapter: { title: scene.title, age, text, choices: scene.choices },
+    ending: null,
+  };
+}
+
 export class MockNarrativeProvider implements NarrativeProvider {
   readonly name = "mock";
   async generateFreeIdentity(ctx: NarrativeContext) {
@@ -112,6 +165,9 @@ export class MockNarrativeProvider implements NarrativeProvider {
       data: buildIdentity(ctx.universe, ctx.profile, ctx.seed),
       usage: { provider: "mock", model: "mock", inputTokens: 0, outputTokens: 0, costUsd: 0 },
     };
+  }
+  async generateChapter(req: ChapterRequest) {
+    return { data: mockChapter(req), usage: { provider: "mock", model: "mock", inputTokens: 0, outputTokens: 0, costUsd: 0 } };
   }
   async generatePremiumDossier(ctx: NarrativeContext, identity: FreeIdentity) {
     return {

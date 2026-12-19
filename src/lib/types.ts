@@ -41,7 +41,7 @@ export interface LifeRecord {
   premium: PremiumDossier | null;
   premium_status: PremiumStatus;
   portrait_url: string | null;
-  /** Reserved for the interactive simulation (phase three). */
+  /** Interactive story state (see lib/story) plus legacy keys. */
   current_state: Record<string, unknown>;
   created_at: string;
   updated_at: string;
@@ -91,7 +91,7 @@ export interface GenerationLogRecord {
   user_id: string | null;
   provider: string;
   model: string;
-  generation_type: "free_identity" | "premium_dossier" | "portrait";
+  generation_type: "free_identity" | "premium_dossier" | "portrait" | "story_chapter";
   input_tokens: number;
   output_tokens: number;
   estimated_cost_usd: number;

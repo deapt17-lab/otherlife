@@ -15,6 +15,8 @@ export interface Universe {
   /** Two CSS colours used for the universe's gradient art. */
   palette: [string, string];
   glyph: string;
+  /** The four measures an interactive life is tracked by. */
+  stats: { key: string; label: string; description: string }[];
   /** Pools used by the mock generator. */
   mock: {
     years: string[];
@@ -44,6 +46,12 @@ export const UNIVERSES: Universe[] = [
       "cinematic oil-painting realism, warm torchlight, marble columns, deep shadows, Roman attire, shallow depth of field, 85mm portrait",
     palette: ["#b8862f", "#5a1f1a"],
     glyph: "Ⅻ",
+    stats: [
+      { key: "influence", label: "Influence", description: "Standing with senators, patrons and the powerful" },
+      { key: "honour", label: "Honour", description: "Reputation for integrity, courage and keeping one's word" },
+      { key: "wealth", label: "Wealth", description: "Coin, land and the means to act" },
+      { key: "loyalty", label: "Loyalty", description: "How firmly friends, family and followers stand by you" },
+    ],
     mock: {
       years: ["79 AD", "117 AD", "161 AD", "172 AD", "193 AD", "212 AD"],
       locations: ["Rome", "Ostia", "Pompeii", "Alexandria", "Londinium", "Carthage"],
@@ -81,6 +89,12 @@ export const UNIVERSES: Universe[] = [
       "cinematic science-fiction portrait, soft volumetric light, iridescent fabrics, orbital habitat window behind, teal and violet palette, 85mm, film grain",
     palette: ["#3aa7c9", "#3b1d79"],
     glyph: "∞",
+    stats: [
+      { key: "reputation", label: "Reputation", description: "Standing across the colonies and among the crews" },
+      { key: "knowledge", label: "Knowledge", description: "Understanding of the technology, the void and its secrets" },
+      { key: "resources", label: "Resources", description: "Ships, credits, fuel and the means to act" },
+      { key: "humanity", label: "Humanity", description: "How much of your compassion survives the stars" },
+    ],
     mock: {
       years: ["2131", "2164", "2186", "2209", "2240"],
       locations: ["Lagrange Station Aurora", "New Kyoto Arcology", "Olympus Terrace, Mars", "Tycho City, Luna", "The Sahara Greenbelt"],
@@ -118,6 +132,12 @@ export const UNIVERSES: Universe[] = [
       "cinematic contemporary portrait, natural window light, 35mm film look, muted tones, shallow depth of field, editorial photography",
     palette: ["#c98a6b", "#1f3a5a"],
     glyph: "⟷",
+    stats: [
+      { key: "fulfilment", label: "Fulfilment", description: "How true this life feels to who you are" },
+      { key: "recognition", label: "Recognition", description: "How widely your work is known and admired" },
+      { key: "security", label: "Security", description: "Money, stability and a roof that stays put" },
+      { key: "connection", label: "Connection", description: "The depth of your relationships" },
+    ],
     mock: {
       years: ["Present day"],
       locations: ["Lisbon", "Kyoto", "Buenos Aires", "Reykjavík", "Cape Town", "Montréal", "Marseille"],
@@ -155,6 +175,12 @@ export const UNIVERSES: Universe[] = [
       "cinematic dystopian portrait, cold neon rim light, rain, brutalist architecture, desaturated with red accents, anamorphic lens, film grain",
     palette: ["#c2233c", "#141a2a"],
     glyph: "◎",
+    stats: [
+      { key: "index", label: "Index score", description: "Your standing with the system that rates everyone" },
+      { key: "defiance", label: "Defiance", description: "How much of yourself you refuse to surrender" },
+      { key: "trust", label: "Trust", description: "Whether the people around you will risk anything for you" },
+      { key: "safety", label: "Safety", description: "How close the watchers are to your door" },
+    ],
     mock: {
       years: ["Year 41 of the Index", "Cycle 2079", "The 9th Quiet Year"],
       locations: ["Sector 7, The Grid", "The Lower Arcades", "Meridian Tower", "The Archive Quarter"],

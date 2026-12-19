@@ -38,6 +38,10 @@ export const config = {
   aiProviderPremium: () => str("AI_PROVIDER_PREMIUM", str("AI_PROVIDER", "mock")) as "mock" | "anthropic",
   anthropicModelFree: () => str("ANTHROPIC_MODEL_FREE", "claude-haiku-5-5"),
   anthropicModelPremium: () => str("ANTHROPIC_MODEL_PREMIUM", "claude-opus-5-5"),
+  /** Interactive chapters. Defaults to the premium model. */
+  anthropicModelStory: () => str("ANTHROPIC_MODEL_STORY", str("ANTHROPIC_MODEL_PREMIUM", "claude-opus-5-5")),
+  /** Fair-use cap on interactive chapters per member per day. */
+  storyChaptersPerDay: () => num("STORY_CHAPTERS_PER_DAY", 40),
 
   imageProvider: () => str("IMAGE_PROVIDER", "mock") as "mock" | "fal",
   falKey: () => str("FAL_KEY"),

@@ -1,6 +1,6 @@
 import type { FreeIdentity } from "../schemas";
 import type {
-  GenerationLogRecord, LifeRecord, NewProfile, PremiumStatus, ProductId,
+  GenerationLogRecord, LifeEventRecord, LifeRecord, NewProfile, PremiumStatus, ProductId,
   ProfileRecord, PurchaseRecord, SubscriptionRecord, SubscriptionSnapshot, UserRecord,
 } from "../types";
 
@@ -56,6 +56,18 @@ export interface Repository {
   /** Compare-and-set on premium_status. Returns true if this caller won. */
   transitionPremiumStatus(id: string, from: PremiumStatus[], to: PremiumStatus): Promise<boolean>;
 
+  // interactive chapters (life_events)
+  /** Oldest first. */
+  listLifeEvents(lifeId: string): Promise<LifeEventRecord[]>;
+  /** Fails if this life already has an event for the same chapter number (state_changes.chapter). */
+  createLifeEvent(e: Omit<LifeEventRecord, "id" | "created_at">): Promise<LifeEventRecord>;
+  /** Compare-and-set: records the choice only if none was made yet. Returns true if this caller won. */
+  claimLifeEventChoice(eventId: string, choice: string): Promise<boolean>;
+  /** Undoes a claim when the next chapter could not be written. */
+  releaseLifeEventChoice(eventId: string): Promise<void>;
+  updateLifeEvent(eventId: string, patch: Partial<Pick<LifeEventRecord, "consequences" | "state_changes">>): Promise<void>;
+  deleteLifeEvents(lifeId: string): Promise<void>;
+
   // purchases
   createPurchase(p: Omit<PurchaseRecord, "id" | "created_at">): Promise<PurchaseRecord>;
   getPurchaseBySession(sessionId: string): Promise<PurchaseRecord | null>;
@@ -75,6 +87,8 @@ export interface Repository {
   // generation logs / cost control
   logGeneration(log: Omit<GenerationLogRecord, "id" | "created_at">): Promise<void>;
   sumGenerationCostSince(iso: string, types?: GenerationLogRecord["generation_type"][]): Promise<number>;
+  /** Successful generations of a type for one user since a time. */
+  countGenerationsSince(userId: string, type: GenerationLogRecord["generation_type"], iso: string): Promise<number>;
 
   // universes
   getUniverseOverrides(): Promise<Record<string, { active: boolean }>>;

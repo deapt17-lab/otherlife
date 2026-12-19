@@ -3,7 +3,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { AdminStats, Repository } from "./types";
 import type {
-  GenerationLogRecord, LifeRecord, ProfileRecord, PurchaseRecord, SubscriptionRecord, SubscriptionSnapshot, UserRecord,
+  GenerationLogRecord, LifeEventRecord, LifeRecord, ProfileRecord, PurchaseRecord, SubscriptionRecord, SubscriptionSnapshot, UserRecord,
 } from "../types";
 import { PLANS, isSubscriptionActive } from "../subscriptions/plans";
 
@@ -13,12 +13,13 @@ interface State {
   lives: Record<string, LifeRecord>;
   purchases: Record<string, PurchaseRecord>;
   subscriptions: Record<string, SubscriptionRecord>;
+  events: Record<string, LifeEventRecord>;
   logs: GenerationLogRecord[];
   universes: Record<string, { active: boolean }>;
   blobs: Record<string, { data: string; contentType: string }>;
 }
 
-const empty = (): State => ({ users: {}, profiles: {}, lives: {}, purchases: {}, subscriptions: {}, logs: [], universes: {}, blobs: {} });
+const empty = (): State => ({ users: {}, profiles: {}, lives: {}, purchases: {}, subscriptions: {}, events: {}, logs: [], universes: {}, blobs: {} });
 const now = () => new Date().toISOString();
 const clone = <T>(v: T): T => structuredClone(v);
 
@@ -69,7 +70,7 @@ export class MemoryRepository implements Repository {
     this.save();
   }
   async deleteUserData(userId: string) {
-    for (const [id, l] of Object.entries(this.s.lives)) if (l.user_id === userId) delete this.s.lives[id];
+    for (const [id, l] of Object.entries(this.s.lives)) if (l.user_id === userId) { delete this.s.lives[id]; this.dropEvents(id); }
     for (const [id, p] of Object.entries(this.s.profiles)) {
       if (p.user_id === userId) { if (p.photo_path) delete this.s.blobs[`photos/${p.photo_path}`]; delete this.s.profiles[id]; }
     }
@@ -121,6 +122,32 @@ export class MemoryRepository implements Repository {
     if (!l || !from.includes(l.premium_status)) return false;
     l.premium_status = to; l.updated_at = now(); this.save(); return true;
   }
+
+  private dropEvents(lifeId: string) {
+    for (const [id, e] of Object.entries(this.s.events)) if (e.life_id === lifeId) delete this.s.events[id];
+  }
+  async listLifeEvents(lifeId: string) {
+    return Object.values(this.s.events).filter((e) => e.life_id === lifeId)
+      .sort((a, b) => a.created_at.localeCompare(b.created_at) || Number(a.state_changes.chapter) - Number(b.state_changes.chapter)).map(clone);
+  }
+  async createLifeEvent(e: Omit<LifeEventRecord, "id" | "created_at">) {
+    const dup = Object.values(this.s.events).some((x) => x.life_id === e.life_id && String(x.state_changes.chapter) === String(e.state_changes.chapter));
+    if (dup) throw new Error("duplicate chapter");
+    const rec: LifeEventRecord = { ...clone(e), id: randomUUID(), created_at: now() };
+    this.s.events[rec.id] = rec; this.save(); return clone(rec);
+  }
+  async claimLifeEventChoice(eventId: string, choice: string) {
+    const e = this.s.events[eventId];
+    if (!e || e.selected_choice !== null) return false;
+    e.selected_choice = choice; this.save(); return true;
+  }
+  async releaseLifeEventChoice(eventId: string) {
+    const e = this.s.events[eventId]; if (e) { e.selected_choice = null; this.save(); }
+  }
+  async updateLifeEvent(eventId: string, patch: Partial<Pick<LifeEventRecord, "consequences" | "state_changes">>) {
+    const e = this.s.events[eventId]; if (e) { Object.assign(e, clone(patch)); this.save(); }
+  }
+  async deleteLifeEvents(lifeId: string) { this.dropEvents(lifeId); this.save(); }
 
   async createPurchase(p: Omit<PurchaseRecord, "id" | "created_at">) {
     if (Object.values(this.s.purchases).some((x) => x.provider_session_id === p.provider_session_id)) {
@@ -181,6 +208,9 @@ export class MemoryRepository implements Repository {
       .reduce((a, l) => a + l.estimated_cost_usd, 0);
   }
 
+  async countGenerationsSince(userId: string, type: GenerationLogRecord["generation_type"], iso: string) {
+    return this.s.logs.filter((l) => l.user_id === userId && l.generation_type === type && l.status === "success" && l.created_at >= iso).length;
+  }
   async getUniverseOverrides() { return clone(this.s.universes); }
   async setUniverseActive(id: string, active: boolean) { this.s.universes[id] = { active }; this.save(); }
 

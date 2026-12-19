@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { AdminStats, Repository } from "./types";
-import type { GenerationLogRecord, LifeRecord, ProfileRecord, PurchaseRecord, SubscriptionRecord, SubscriptionSnapshot, UserRecord } from "../types";
+import type { GenerationLogRecord, LifeEventRecord, LifeRecord, ProfileRecord, PurchaseRecord, SubscriptionRecord, SubscriptionSnapshot, UserRecord } from "../types";
 import { subscriptionStats } from "./memory";
 
 function must<T>(r: { data: T | null; error: { message: string } | null }): T {
@@ -90,6 +90,27 @@ export class SupabaseRepository implements Repository {
     return rows.length === 1;
   }
 
+  async listLifeEvents(lifeId: string) {
+    return must(await this.db.from("life_events").select().eq("life_id", lifeId).order("created_at", { ascending: true }).limit(200)) as LifeEventRecord[];
+  }
+  async createLifeEvent(e: Omit<LifeEventRecord, "id" | "created_at">) {
+    return must(await this.db.from("life_events").insert(e).select().single()) as LifeEventRecord;
+  }
+  async claimLifeEventChoice(eventId: string, choice: string) {
+    const rows = must(await this.db.from("life_events").update({ selected_choice: choice })
+      .eq("id", eventId).is("selected_choice", null).select("id")) as unknown[];
+    return rows.length === 1;
+  }
+  async releaseLifeEventChoice(eventId: string) {
+    must(await this.db.from("life_events").update({ selected_choice: null }).eq("id", eventId));
+  }
+  async updateLifeEvent(eventId: string, patch: Partial<Pick<LifeEventRecord, "consequences" | "state_changes">>) {
+    must(await this.db.from("life_events").update(patch).eq("id", eventId));
+  }
+  async deleteLifeEvents(lifeId: string) {
+    must(await this.db.from("life_events").delete().eq("life_id", lifeId));
+  }
+
   async createPurchase(p: Omit<PurchaseRecord, "id" | "created_at">) {
     return must(await this.db.from("purchases").insert(p).select().single()) as PurchaseRecord;
   }
@@ -128,6 +149,13 @@ export class SupabaseRepository implements Repository {
   }
   async sumGenerationCostSince(iso: string, types?: GenerationLogRecord["generation_type"][]) {
     return Number(must(await this.db.rpc("sum_generation_cost", { p_since: iso, p_types: types ?? null })) ?? 0);
+  }
+
+  async countGenerationsSince(userId: string, type: GenerationLogRecord["generation_type"], iso: string) {
+    const r = await this.db.from("generation_logs").select("id", { count: "exact", head: true })
+      .eq("user_id", userId).eq("generation_type", type).eq("status", "success").gte("created_at", iso);
+    if (r.error) throw new Error(`Supabase: ${r.error.message}`);
+    return r.count ?? 0;
   }
 
   async getUniverseOverrides() {

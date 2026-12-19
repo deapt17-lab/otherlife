@@ -37,7 +37,7 @@ describe("free generation", () => {
 
   it("uses the template engine once the daily AI budget is spent, without calling the AI", async () => {
     let aiCalls = 0;
-    setNarrativeProvider({ name: "anthropic", generateFreeIdentity: async () => { aiCalls++; throw new Error("should not be called"); }, generatePremiumDossier: async () => { throw new Error(); } });
+    setNarrativeProvider({ name: "anthropic", generateFreeIdentity: async () => { aiCalls++; throw new Error("should not be called"); }, generatePremiumDossier: async () => { throw new Error(); }, generateChapter: async () => { throw new Error(); } });
     await repo.logGeneration({ life_id: null, user_id: null, provider: "x", model: "x", generation_type: "free_identity", input_tokens: 0, output_tokens: 0, estimated_cost_usd: 10_000, processing_ms: 0, status: "success", error: null });
     const { life } = await newLife();
     expect(life.free_identity.characterName).toContain("Daniel");
@@ -45,7 +45,7 @@ describe("free generation", () => {
   });
 
   it("falls back to the template engine when the AI returns invalid output, and logs the failure", async () => {
-    setNarrativeProvider({ name: "anthropic", generateFreeIdentity: async () => ({ data: { nope: true }, usage: { provider: "anthropic", model: "m", inputTokens: 1, outputTokens: 1, costUsd: 0 } }), generatePremiumDossier: async () => { throw new Error(); } });
+    setNarrativeProvider({ name: "anthropic", generateFreeIdentity: async () => ({ data: { nope: true }, usage: { provider: "anthropic", model: "m", inputTokens: 1, outputTokens: 1, costUsd: 0 } }), generatePremiumDossier: async () => { throw new Error(); }, generateChapter: async () => { throw new Error(); } });
     const { life } = await newLife();
     expect(life.free_identity.characterName).toContain("Daniel");
     const stats = await repo.adminStats();
@@ -54,7 +54,7 @@ describe("free generation", () => {
   });
 
   it("falls back to the template engine when the AI call fails outright", async () => {
-    setNarrativeProvider({ name: "anthropic", generateFreeIdentity: async () => { throw new Error("529 overloaded"); }, generatePremiumDossier: async () => { throw new Error(); } });
+    setNarrativeProvider({ name: "anthropic", generateFreeIdentity: async () => { throw new Error("529 overloaded"); }, generatePremiumDossier: async () => { throw new Error(); }, generateChapter: async () => { throw new Error(); } });
     const { life } = await newLife();
     expect(life.premium_status).toBe("locked");
     expect(life.free_identity.characterName).toContain("Daniel");
@@ -102,6 +102,7 @@ describe("premium authorisation", () => {
       name: "count",
       generateFreeIdentity: (c) => base.generateFreeIdentity(c),
       generatePremiumDossier: async (c, i) => { calls++; await new Promise((r) => setTimeout(r, 20)); return base.generatePremiumDossier(c, i); },
+      generateChapter: (r) => base.generateChapter(r),
     });
     const { user, life } = await newLife();
     await repo.transitionPremiumStatus(life.id, ["locked"], "paid");
@@ -112,7 +113,7 @@ describe("premium authorisation", () => {
   it("marks failed generations retryable without charging again", async () => {
     const base = new MockNarrativeProvider();
     let fail = true;
-    setNarrativeProvider({ name: "flaky", generateFreeIdentity: (c) => base.generateFreeIdentity(c), generatePremiumDossier: async (c, i) => { if (fail) throw new Error("boom"); return base.generatePremiumDossier(c, i); } });
+    setNarrativeProvider({ name: "flaky", generateFreeIdentity: (c) => base.generateFreeIdentity(c), generatePremiumDossier: async (c, i) => { if (fail) throw new Error("boom"); return base.generatePremiumDossier(c, i); }, generateChapter: (r) => base.generateChapter(r) });
     const { user, life } = await newLife();
     await repo.transitionPremiumStatus(life.id, ["locked"], "paid");
     await expect(generatePremium(life.id, user.id)).rejects.toBeInstanceOf(ServiceError);

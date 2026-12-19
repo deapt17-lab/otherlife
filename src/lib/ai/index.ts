@@ -3,7 +3,7 @@ import { AnthropicNarrativeProvider } from "./anthropic";
 import { MockNarrativeProvider } from "./mock";
 import type { NarrativeProvider } from "./types";
 
-export type Tier = "free" | "premium";
+export type Tier = "free" | "premium" | "story";
 
 const cache: Partial<Record<Tier, NarrativeProvider>> = {};
 let override: NarrativeProvider | undefined;
@@ -15,7 +15,7 @@ export function getNarrativeProvider(tier: Tier): NarrativeProvider {
   if (existing) return existing;
   const kind = tier === "free" ? config.aiProviderFree() : config.aiProviderPremium();
   const provider = kind === "anthropic"
-    ? new AnthropicNarrativeProvider({ free: config.anthropicModelFree(), premium: config.anthropicModelPremium() })
+    ? new AnthropicNarrativeProvider({ free: config.anthropicModelFree(), premium: config.anthropicModelPremium(), story: config.anthropicModelStory() })
     : new MockNarrativeProvider();
   cache[tier] = provider;
   return provider;
@@ -26,5 +26,6 @@ export function setNarrativeProvider(p: NarrativeProvider | undefined) {
   override = p;
   delete cache.free;
   delete cache.premium;
+  delete cache.story;
 }
 export type { NarrativeProvider };
