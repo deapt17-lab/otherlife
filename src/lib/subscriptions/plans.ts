@@ -23,7 +23,6 @@ export const PLANS: Record<PlanId, Plan> = {
 export const PLUS_FEATURES = [
   "Live your other lives — unlimited interactive chapters",
   `${PLUS_DOSSIERS_PER_MONTH} complete premium dossiers every month`,
-  "A weekly dispatch from one of your other lives",
   "Cancel anytime",
 ];
 

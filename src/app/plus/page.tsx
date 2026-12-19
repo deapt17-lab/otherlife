@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/lib/session";
 import { PLANS, PLUS_DOSSIERS_PER_MONTH, PLUS_FEATURES } from "@/lib/subscriptions/plans";
 import { ConfirmReturn, JoinPlus, ManageBilling, type PlanView } from "./PlusClient";
 
-export const metadata = { title: "Otherlife+", description: "Live your other lives. Unlimited interactive chapters, premium dossiers every month and a weekly dispatch from the lives you never lived." };
+export const metadata = { title: "Otherlife+", description: "Live your other lives. Unlimited interactive chapters and premium dossiers every month." };
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
 
@@ -30,7 +30,7 @@ async function PlusBody() {
     <>
       <p className="eyebrow">Otherlife+</p>
       <h1 className="mt-2 font-display text-5xl sm:text-6xl">Don&apos;t just read your other life. Live it.</h1>
-      <p className="mt-4 max-w-2xl text-lg text-offwhite/70">Step into the lives you never lived and make their choices yourself, chapter by chapter — with premium dossiers every month and dispatches from your other selves.</p>
+      <p className="mt-4 max-w-2xl text-lg text-offwhite/70">Step into the lives you never lived and make their choices yourself, chapter by chapter — with premium dossiers every month.</p>
       <ConfirmReturn active={plus.active} />
       {plus.active ? (
         <div className="glass mt-8 rounded-3xl p-6 sm:p-8">

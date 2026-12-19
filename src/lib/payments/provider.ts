@@ -167,7 +167,7 @@ async function ensurePrice(plan: Plan): Promise<string> {
   try {
     await stripe.products.retrieve(PLUS_PRODUCT_ID);
   } catch {
-    await stripe.products.create({ id: PLUS_PRODUCT_ID, name: PLUS_NAME, description: "Interactive alternate lives, 3 premium dossiers every month and weekly dispatches." });
+    await stripe.products.create({ id: PLUS_PRODUCT_ID, name: PLUS_NAME, description: "Interactive alternate lives, 3 premium dossiers every month." });
   }
   const price = await stripe.prices.create({
     product: PLUS_PRODUCT_ID, currency: plan.currency, unit_amount: plan.amount,
