@@ -28,6 +28,9 @@ async function PlusBody() {
 
   return (
     <>
+      <p className="eyebrow">Otherlife+</p>
+      <h1 className="mt-2 font-display text-5xl sm:text-6xl">Don&apos;t just read your other life. Live it.</h1>
+      <p className="mt-4 max-w-2xl text-lg text-offwhite/70">Step into the lives you never lived and make their choices yourself, chapter by chapter — with premium dossiers every month and dispatches from your other selves.</p>
       <ConfirmReturn active={plus.active} />
       {plus.active ? (
         <div className="glass mt-8 rounded-3xl p-6 sm:p-8">
@@ -67,9 +70,6 @@ async function PlusBody() {
 export default function PlusPage() {
   return (
     <section className="mx-auto max-w-4xl px-5 py-12">
-      <p className="eyebrow">Otherlife+</p>
-      <h1 className="mt-2 font-display text-5xl sm:text-6xl">Don&apos;t just read your other life. Live it.</h1>
-      <p className="mt-4 max-w-2xl text-lg text-offwhite/70">Step into the lives you never lived and make their choices yourself, chapter by chapter — with premium dossiers every month and dispatches from your other selves.</p>
       <Suspense fallback={<div className="mt-10 h-64 animate-pulse rounded-3xl bg-navy/40" />}><PlusBody /></Suspense>
     </section>
   );
