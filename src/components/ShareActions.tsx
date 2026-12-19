@@ -5,7 +5,9 @@ import { track } from "./Analytics";
 
 export function ShareActions({ lifeId, title }: { lifeId: string; title: string }) {
   const [copied, setCopied] = useState(false);
-  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/share/${lifeId}` : `/share/${lifeId}`;
+  // Same value on the server and in the browser, so the X/WhatsApp links always carry the full address.
+  const origin = (process.env.NEXT_PUBLIC_APP_URL || "https://www.myotherlife.app").replace(/\/$/, "");
+  const shareUrl = `${origin}/share/${lifeId}`;
   const text = `Somewhere, another version of me exists. I'm ${title}. Who are you in another life?`;
 
   async function nativeShare() {

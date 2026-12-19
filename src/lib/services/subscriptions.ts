@@ -77,6 +77,10 @@ export async function startPlusCheckout(user: UserRecord, planId: string): Promi
 export async function syncSubscription(snapshot: SubscriptionSnapshot): Promise<SubscriptionRecord | null> {
   const repo = getRepository();
   const existing = await repo.getSubscriptionByProviderId(snapshot.provider_subscription_id);
+  // Stripe can deliver events out of order. Cancellation is final for a subscription,
+  // so a late "updated" event must never bring a cancelled membership back.
+  const TERMINAL = ["canceled", "incomplete_expired"];
+  if (existing && TERMINAL.includes(existing.status) && !TERMINAL.includes(snapshot.status)) return existing;
   const userId = existing?.user_id ?? snapshot.user_id;
   if (!userId || !(await repo.getUser(userId))) {
     console.warn(`[plus] subscription ${snapshot.provider_subscription_id} has no known owner; ignoring`);
@@ -111,8 +115,11 @@ export async function unlockWithPlus(user: UserRecord, life: LifeRecord): Promis
   const repo = getRepository();
   const sub = await currentSubscription(user.id);
   if (!isSubscriptionActive(sub)) throw new ServiceError("Your Otherlife+ membership isn't active.", 402, "not_member");
+  // Claim the life first, so two taps can't spend two dossiers on it.
+  if (!(await repo.transitionPremiumStatus(life.id, ["locked"], "paid"))) return;
   const { start } = allowanceWindow(sub!.current_period_start);
   if (!(await repo.consumePlusDossier(sub!.id, start, PLUS_DOSSIERS_PER_MONTH))) {
+    await repo.transitionPremiumStatus(life.id, ["paid"], "locked");
     throw new ServiceError(`You've used this month's ${PLUS_DOSSIERS_PER_MONTH} included dossiers.`, 402, "allowance_used");
   }
   await repo.createPurchase({

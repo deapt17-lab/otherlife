@@ -95,6 +95,22 @@ describe("Otherlife+ membership", () => {
     expect(status).toMatchObject({ active: true, cancelAtPeriodEnd: true, dossiersLeft: 2 });
   });
 
+  it("spends one dossier when the same life is unlocked twice at once", async () => {
+    const m = await member();
+    const l = await life(m.id);
+    await Promise.allSettled([unlockWithPlus(m, l), unlockWithPlus(m, l)]);
+    expect((await getPlusStatus(m)).dossiersLeft).toBe(2);
+    expect((await repo.getLife(l.id))?.premium_status).toBe("paid");
+  });
+
+  it("never revives a cancelled membership from a late event", async () => {
+    const m = await member();
+    const sub = (await repo.listSubscriptionsByUser(m.id))[0];
+    await syncSubscription({ ...sub, status: "canceled", user_id: null });
+    await syncSubscription({ ...sub, status: "active", user_id: null });
+    expect((await getPlusStatus(m)).active).toBe(false);
+  });
+
   it("ignores subscriptions whose owner it doesn't know", async () => {
     const snap: SubscriptionSnapshot = {
       provider: "stripe", provider_customer_id: "cus_x", provider_subscription_id: "sub_unknown", plan: "plus_monthly",
