@@ -2,6 +2,7 @@ import { randomToken } from "../crypto";
 import { config } from "../env";
 import { grantEntitlements } from "../payments/fulfill";
 import { MockPaymentProvider, getPaymentProvider } from "../payments/provider";
+import { notifyPlusWelcome } from "../notify";
 import { getRepository } from "../store";
 import {
   PLUS_DOSSIERS_PER_MONTH, allowanceWindow, dossiersLeft, getPlan, isSubscriptionActive,
@@ -93,7 +94,9 @@ export async function syncSubscription(snapshot: SubscriptionSnapshot): Promise<
 export async function completeMockPlusCheckout(sessionId: string, user: UserRecord) {
   const snap = MockPaymentProvider.snapshotFor(sessionId, user.id);
   if (!snap) throw new ServiceError("Not found", 404, "not_found");
-  return syncSubscription(snap);
+  const rec = await syncSubscription(snap);
+  if (rec) await notifyPlusWelcome(rec.user_id);
+  return rec;
 }
 
 /** Confirms a returning member's checkout directly with the provider, so access doesn't wait for the webhook. */

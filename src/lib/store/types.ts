@@ -71,6 +71,8 @@ export interface Repository {
   // purchases
   createPurchase(p: Omit<PurchaseRecord, "id" | "created_at">): Promise<PurchaseRecord>;
   getPurchaseBySession(sessionId: string): Promise<PurchaseRecord | null>;
+  /** Oldest first. */
+  listPurchasesByLife(lifeId: string): Promise<PurchaseRecord[]>;
   /** Atomically move pending -> paid. Returns the record only for the caller that won. */
   markPurchasePaid(sessionId: string, paymentId: string | null): Promise<PurchaseRecord | null>;
   setPurchaseStatus(sessionId: string, status: PurchaseRecord["status"]): Promise<void>;

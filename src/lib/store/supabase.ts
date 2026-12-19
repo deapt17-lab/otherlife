@@ -117,6 +117,9 @@ export class SupabaseRepository implements Repository {
   async getPurchaseBySession(sessionId: string) {
     return must(await this.db.from("purchases").select().eq("provider_session_id", sessionId).maybeSingle()) as PurchaseRecord | null;
   }
+  async listPurchasesByLife(lifeId: string) {
+    return must(await this.db.from("purchases").select().eq("life_id", lifeId).order("created_at", { ascending: true }).limit(50)) as PurchaseRecord[];
+  }
   async markPurchasePaid(sessionId: string, paymentId: string | null) {
     const rows = must(await this.db.from("purchases").update({ status: "paid", provider_payment_id: paymentId })
       .eq("provider_session_id", sessionId).eq("status", "pending").select()) as PurchaseRecord[];

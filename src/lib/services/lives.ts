@@ -9,6 +9,7 @@ import {
   AiOutputValidationError, CORE_DRIVES, validateFreeIdentity, validatePremiumDossier,
   type FreeIdentity, type PremiumDossier, type ProfileInput,
 } from "../schemas";
+import { notifyDossierReady } from "../notify";
 import { getRepository } from "../store";
 import type { LifeRecord, PremiumStatus, UserRecord } from "../types";
 import { getUniverse } from "../universes";
@@ -199,7 +200,10 @@ export async function generatePremium(lifeId: string, userId: string): Promise<L
     portrait_url: portraitUrl,
     current_state: { chapter: 0, scenario: dossier.initialScenario },
   });
-  await repo.transitionPremiumStatus(lifeId, ["generating"], "ready");
+  if (await repo.transitionPremiumStatus(lifeId, ["generating"], "ready")) {
+    // Email the full dossier (best effort; it is always on the site too).
+    await notifyDossierReady(lifeId);
+  }
   return (await repo.getLife(lifeId))!;
 }
 

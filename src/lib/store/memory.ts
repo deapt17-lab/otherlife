@@ -160,6 +160,10 @@ export class MemoryRepository implements Repository {
     const p = Object.values(this.s.purchases).find((x) => x.provider_session_id === sessionId);
     return p ? clone(p) : null;
   }
+  async listPurchasesByLife(lifeId: string) {
+    return Object.values(this.s.purchases).filter((x) => x.life_id === lifeId)
+      .sort((a, b) => a.created_at.localeCompare(b.created_at)).map(clone);
+  }
   async markPurchasePaid(sessionId: string, paymentId: string | null) {
     const p = Object.values(this.s.purchases).find((x) => x.provider_session_id === sessionId);
     if (!p || p.status !== "pending") return null;

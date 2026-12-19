@@ -5,6 +5,7 @@ import { randomToken } from "../crypto";
 import { config } from "../env";
 import { isOwner } from "../entitlements";
 import { screenText } from "../moderation";
+import { notifyStoryComplete } from "../notify";
 import { getRepository } from "../store";
 import {
   CUSTOM_ACTION_MAX, STORY_CHAPTERS, StoryOutputError, applyChanges, initialState, readState, stageFor, validateChapterTurn,
@@ -260,6 +261,7 @@ export async function chooseInStory(lifeId: string, user: UserRecord | null, inp
     }).catch(() => { /* a concurrent request already wrote it */ });
   }
   await saveState(life, state);
+  if (final && turn.ending) await notifyStoryComplete(life.id, user!, turn.ending);
   return getStory(lifeId, user);
 }
 

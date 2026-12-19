@@ -3,7 +3,9 @@ import type Stripe from "stripe";
 import { config } from "@/lib/env";
 import { fulfillCheckout } from "@/lib/payments/fulfill";
 import { getStripe, snapshotFromStripe } from "@/lib/payments/provider";
+import { notifyPlusWelcome } from "@/lib/notify";
 import { syncSubscription } from "@/lib/services/subscriptions";
+import { isSubscriptionActive } from "@/lib/subscriptions/plans";
 import { getRepository } from "@/lib/store";
 
 /**
@@ -33,7 +35,9 @@ export async function POST(req: Request) {
           const subId = typeof s.subscription === "string" ? s.subscription : s.subscription?.id;
           if (subId && s.status === "complete") {
             const snap = snapshotFromStripe(await getStripe().subscriptions.retrieve(subId));
-            if (snap) await syncSubscription({ ...snap, user_id: snap.user_id ?? s.metadata?.userId ?? null });
+            const rec = snap ? await syncSubscription({ ...snap, user_id: snap.user_id ?? s.metadata?.userId ?? null }) : null;
+            // Sent once per completed checkout (this event), not on every subscription update.
+            if (rec && isSubscriptionActive(rec)) await notifyPlusWelcome(rec.user_id);
           }
           break;
         }

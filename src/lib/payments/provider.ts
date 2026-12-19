@@ -12,7 +12,11 @@ export interface CheckoutInput {
   email?: string | null;
 }
 export interface CheckoutSession { sessionId: string; url: string }
-export interface CompletedSession { sessionId: string; paymentId: string | null; amountTotal: number; currency: string; paid: boolean }
+export interface CompletedSession {
+  sessionId: string; paymentId: string | null; amountTotal: number; currency: string; paid: boolean;
+  /** The email the buyer entered at checkout. */
+  email?: string | null;
+}
 
 export interface SubscriptionCheckoutInput {
   plan: Plan;
@@ -126,6 +130,7 @@ export class StripePaymentProvider implements PaymentProvider {
       amountTotal: s.amount_total ?? 0,
       currency: s.currency ?? "",
       paid: s.payment_status === "paid",
+      email: s.customer_details?.email ?? s.customer_email ?? null,
     };
   }
 }
