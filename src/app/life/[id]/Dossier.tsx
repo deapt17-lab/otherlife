@@ -11,6 +11,7 @@ import { ShareActions } from "@/components/ShareActions";
 import { CharacterPortrait, type Hair } from "@/components/art/CharacterPortrait";
 import { PRODUCTS, formatPrice } from "@/lib/payments/products";
 import type { LifeView } from "@/lib/services/lives";
+import { PLANS, PLUS_DOSSIERS_PER_MONTH } from "@/lib/subscriptions/plans";
 import { getUniverse } from "@/lib/universes";
 
 const HAIRS: Hair[] = ["short", "long", "bun"];
@@ -38,6 +39,30 @@ function Locked({ label }: { label: string }) {
 
 export interface PlusOffer { enabled: boolean; active: boolean; dossiersLeft: number }
 
+function PlusFeatured() {
+  const monthly = PLANS.plus_monthly;
+  const yearly = PLANS.plus_yearly;
+  const perDossier = formatPrice(Math.floor(monthly.amount / PLUS_DOSSIERS_PER_MONTH), monthly.currency);
+  const yearlySaving = Math.round((1 - yearly.amount / (monthly.amount * 12)) * 100);
+  return (
+    <div className="relative mt-8 rounded-2xl border-2 border-lavender bg-gradient-to-br from-cosmic/50 via-cosmic/20 to-midnight/80 p-6 shadow-[0_20px_70px_-25px_rgba(160,120,240,0.9)]">
+      <span className="absolute -top-3 left-6 rounded-full bg-lavender px-3 py-1 text-xs font-semibold uppercase tracking-wider text-midnight">Best value</span>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-display text-3xl">Otherlife+</h3>
+        <p><span className="text-3xl font-semibold">{formatPrice(monthly.amount, monthly.currency)}</span><span className="text-offwhite/65"> / month</span></p>
+      </div>
+      <p className="mt-1 text-sm text-lavender">Unlock this life, plus {PLUS_DOSSIERS_PER_MONTH - 1} more this month — just {perDossier} a dossier.</p>
+      <ul className="mt-4 space-y-1.5 text-sm text-offwhite/85">
+        <li>✦ {PLUS_DOSSIERS_PER_MONTH} complete premium dossiers every month</li>
+        <li>✦ Live every life interactively — make the choices, chapter by chapter</li>
+        <li>✦ Cancel anytime</li>
+      </ul>
+      <Link href="/plus" onClick={() => track("plus_offer_click", { from: "dossier_unlock" })} className="btn-primary mt-5 w-full">Join Otherlife+</Link>
+      <p className="mt-2 text-center text-xs text-offwhite/55">Or {formatPrice(yearly.amount, yearly.currency)} a year — save {yearlySaving}%</p>
+    </div>
+  );
+}
+
 function UnlockPanel({ lifeId, credits, plus }: { lifeId: string; credits: number; plus: PlusOffer }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +75,8 @@ function UnlockPanel({ lifeId, credits, plus }: { lifeId: string; credits: numbe
     if (!res.ok || !json.url) { setBusy(null); setError(json?.error?.message ?? "Could not start checkout"); return; }
     window.location.href = json.url;
   }
+
+  const showPlus = plus.enabled && !plus.active;
 
   return (
     <section id="unlock" className="rounded-3xl border border-lavender/50 bg-gradient-to-b from-cosmic/25 to-midnight/60 p-6 sm:p-8 shadow-[0_30px_90px_-40px_rgba(121,84,188,1)]">
@@ -70,7 +97,9 @@ function UnlockPanel({ lifeId, credits, plus }: { lifeId: string; credits: numbe
           {busy === "credit" ? "Unlocking…" : `Use 1 of your ${credits} Multiverse unlocks`}
         </button>
       )}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      {showPlus && <PlusFeatured />}
+      {showPlus && <p className="mt-6 text-center text-xs uppercase tracking-[0.2em] text-offwhite/45">Or buy once</p>}
+      <div className={`${showPlus ? "mt-3" : "mt-6"} grid gap-4 sm:grid-cols-2`}>
         {[PRODUCTS.premium, PRODUCTS.multiverse].map((p) => (
           <div key={p.id} className="glass flex flex-col rounded-2xl p-5">
             <div className="flex items-baseline justify-between">
@@ -78,19 +107,14 @@ function UnlockPanel({ lifeId, credits, plus }: { lifeId: string; credits: numbe
               <span className="text-xl font-semibold">{formatPrice(p.amount, p.currency)}</span>
             </div>
             <ul className="mt-3 flex-1 space-y-1 text-sm text-offwhite/70">{p.features.slice(0, 4).map((f) => <li key={f}>✦ {f}</li>)}</ul>
-            <button className={`${p.id === "premium" ? "btn-primary" : "btn-ghost"} mt-5 w-full`} disabled={!!busy} onClick={() => buy(p.id)}>
+            <button className={`${p.id === "premium" && !showPlus ? "btn-primary" : "btn-ghost"} mt-5 w-full`} disabled={!!busy} onClick={() => buy(p.id)}>
               {busy === p.id ? "Opening secure checkout…" : p.id === "premium" ? "Unlock this life" : "Get the Multiverse Pack"}
             </button>
           </div>
         ))}
       </div>
-      {plus.enabled && !plus.active && (
-        <Link href="/plus" className="mt-4 block rounded-2xl border border-lavender/30 p-4 text-sm transition hover:border-lavender">
-          <span className="text-lavender">✦ Otherlife+</span> — 3 dossiers every month and live every life interactively, from A$7.99/month. →
-        </Link>
-      )}
       {error && <p className="mt-3 text-sm text-red-300">{error}</p>}
-      <p className="mt-4 text-center text-xs text-offwhite/45">Secure payment by Stripe · One-time purchase · Prices in AUD</p>
+      <p className="mt-4 text-center text-xs text-offwhite/45">Secure payment by Stripe · {showPlus ? "Membership cancels anytime" : "One-time purchase"} · Prices in AUD</p>
     </section>
   );
 }
