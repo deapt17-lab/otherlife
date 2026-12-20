@@ -48,3 +48,40 @@ describe("anime portraits", () => {
     expect(animeFromPhotoPrompt("A captain at sea")).toContain("Transform the person in this photo");
   });
 });
+
+describe("portrait retries", () => {
+  it("keeps the photo when drawing fails, and lets the owner retry without paying again", async () => {
+    const { freshEnv, profile } = await import("./helpers");
+    const { setImageProvider } = await import("@/lib/images");
+    const { createFreeLife, generatePremium, retryPortrait, needsPortrait } = await import("@/lib/services/lives");
+    const repo = freshEnv();
+    process.env.IMAGE_PROVIDER = "fal";
+    try {
+      let fail = true;
+      setImageProvider({
+        name: "fal",
+        generatePortrait: async () => { if (fail) throw new Error("fal.ai error 403"); return { data: Buffer.from("img"), contentType: "image/jpeg", model: "kontext", costUsd: 0.04 }; },
+      });
+      const user = await repo.createUser();
+      const life = await createFreeLife({ user, universeId: "elder-realm", profile, photoConsent: true, photo: { data: Buffer.from("me"), contentType: "image/jpeg" } });
+      const photoPath = (await repo.getProfile(life.profile_id))!.photo_path!;
+      await repo.transitionPremiumStatus(life.id, ["locked"], "paid");
+      const ready = await generatePremium(life.id, user.id);
+      expect(ready.premium_status).toBe("ready");
+      expect(needsPortrait(ready)).toBe(true);
+      expect(await repo.getPhoto(photoPath)).not.toBeNull(); // kept for the retry
+
+      const stranger = await repo.createUser();
+      await expect(retryPortrait(life.id, stranger.id)).rejects.toMatchObject({ status: 404 });
+
+      fail = false;
+      const done = await retryPortrait(life.id, user.id);
+      expect(needsPortrait(done)).toBe(false);
+      expect(done.portrait_url).toMatch(/\.jpg$/);
+      expect(await repo.getPhoto(photoPath)).toBeNull(); // deleted once used
+    } finally {
+      delete process.env.IMAGE_PROVIDER;
+      setImageProvider(undefined);
+    }
+  });
+});

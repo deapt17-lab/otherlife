@@ -163,7 +163,30 @@ export async function generatePremium(lifeId: string, userId: string): Promise<L
   }
 
   // Portrait failure should not block the written dossier; it can be retried.
-  let portraitUrl: string | null = life.portrait_url;
+  const portraitUrl = (await makePortrait(life, userId, dossier.imagePrompt)) ?? life.portrait_url;
+
+  await repo.updateLife(lifeId, {
+    premium: dossier,
+    portrait_url: portraitUrl,
+    current_state: { chapter: 0, scenario: dossier.initialScenario },
+  });
+  if (await repo.transitionPremiumStatus(lifeId, ["generating"], "ready")) {
+    // Email the full dossier (best effort; it is always on the site too).
+    await notifyDossierReady(lifeId);
+  }
+  return (await repo.getLife(lifeId))!;
+}
+
+/**
+ * Draws the AI portrait for a life and stores it. Returns the URL, or null on
+ * failure (logged). A consented reference photo is deleted once a portrait has
+ * been made; if drawing fails it is kept for a retry, and the daily cleanup
+ * still removes it after 7 days.
+ */
+async function makePortrait(life: LifeRecord, userId: string, prompt: string): Promise<string | null> {
+  const repo = getRepository();
+  const universe = getUniverse(life.universe_id)!;
+  const profileRec = await repo.getProfile(life.profile_id);
   const images = getImageProvider();
   const t1 = Date.now();
   try {
@@ -177,37 +200,49 @@ export async function generatePremium(lifeId: string, userId: string): Promise<L
       }
     }
     const portrait = await images.generatePortrait({
-      prompt: dossier.imagePrompt, universe, title: life.character_title, name: life.character_name, referenceImage,
+      prompt, universe, title: life.character_title, name: life.character_name, referenceImage,
     });
     const ext = portrait.contentType.includes("svg") ? "svg" : portrait.contentType.includes("png") ? "png" : "jpg";
-    portraitUrl = await repo.putPortrait(`${life.id}-${randomToken(8)}.${ext}`, portrait.data, portrait.contentType);
+    const url = await repo.putPortrait(`${life.id}-${randomToken(8)}.${ext}`, portrait.data, portrait.contentType);
     await repo.logGeneration({
-      life_id: lifeId, user_id: userId, provider: images.name, model: portrait.model, generation_type: "portrait",
+      life_id: life.id, user_id: userId, provider: images.name, model: portrait.model, generation_type: "portrait",
       input_tokens: 0, output_tokens: 0, estimated_cost_usd: portrait.costUsd, processing_ms: Date.now() - t1, status: "success", error: null,
     });
-  } catch (e) {
-    await repo.logGeneration({
-      life_id: lifeId, user_id: userId, provider: images.name, model: "-", generation_type: "portrait",
-      input_tokens: 0, output_tokens: 0, estimated_cost_usd: 0, processing_ms: Date.now() - t1,
-      status: "error", error: e instanceof Error ? e.message.slice(0, 500) : "unknown",
-    });
-  } finally {
     // Retention policy: the reference photo is deleted as soon as it has been used.
     if (profileRec?.photo_path) {
       await repo.deletePhoto(profileRec.photo_path).catch(() => {});
       await repo.clearProfilePhoto(profileRec.id);
     }
+    return url;
+  } catch (e) {
+    await repo.logGeneration({
+      life_id: life.id, user_id: userId, provider: images.name, model: "-", generation_type: "portrait",
+      input_tokens: 0, output_tokens: 0, estimated_cost_usd: 0, processing_ms: Date.now() - t1,
+      status: "error", error: e instanceof Error ? e.message.slice(0, 500) : "unknown",
+    });
+    return null;
   }
+}
 
-  await repo.updateLife(lifeId, {
-    premium: dossier,
-    portrait_url: portraitUrl,
-    current_state: { chapter: 0, scenario: dossier.initialScenario },
-  });
-  if (await repo.transitionPremiumStatus(lifeId, ["generating"], "ready")) {
-    // Email the full dossier (best effort; it is always on the site too).
-    await notifyDossierReady(lifeId);
+/** True when a ready dossier has no AI portrait yet (none, or the illustrated placeholder). */
+export function needsPortrait(life: Pick<LifeRecord, "premium_status" | "portrait_url">): boolean {
+  return life.premium_status === "ready" && (!life.portrait_url || /\.svg($|\?)/i.test(life.portrait_url));
+}
+
+/** Owner-only: try the portrait again for a dossier whose portrait failed. No new payment needed. */
+export async function retryPortrait(lifeId: string, userId: string): Promise<LifeRecord> {
+  const repo = getRepository();
+  const life = await repo.getLife(lifeId);
+  if (!life || !isOwner(life, userId)) throw new ServiceError("Not found", 404, "not_found");
+  if (!needsPortrait(life) || !life.premium) return life;
+  if (config.imageProvider() !== "fal") throw new ServiceError("Portraits aren't available right now.", 503, "unavailable");
+  const since = new Date(Date.now() - 24 * 3600_000).toISOString();
+  if ((await repo.countGenerationsSince(userId, "portrait", since)) >= 10) {
+    throw new ServiceError("You've made a lot of portraits today. Try again tomorrow.", 429, "portrait_daily_limit");
   }
+  const url = await makePortrait(life, userId, life.premium.imagePrompt);
+  if (!url) throw new ServiceError("The portrait couldn't be drawn this time. Please try again in a few minutes.", 502, "portrait_failed");
+  await repo.updateLife(lifeId, { portrait_url: url });
   return (await repo.getLife(lifeId))!;
 }
 

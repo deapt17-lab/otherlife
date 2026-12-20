@@ -19,7 +19,7 @@ async function LifeContent({ params }: { params: Promise<{ id: string }> }) {
   if (!user || life.user_id !== user.id) redirect(`/share/${id}`);
   const ps = await getPlusStatus(user);
   const plus = { enabled: config.plusEnabled(), active: ps.active, dossiersLeft: ps.dossiersLeft };
-  return <Dossier initial={toLifeView(life, user.id)} credits={user.credits} hasEmail={!!user.email} plus={plus} />;
+  return <Dossier initial={toLifeView(life, user.id)} credits={user.credits} hasEmail={!!user.email} plus={plus} portraitsEnabled={config.imageProvider() === "fal"} />;
 }
 
 export default function LifePage(props: PageProps<"/life/[id]">) {

@@ -37,6 +37,27 @@ function Locked({ label }: { label: string }) {
   );
 }
 
+function RetryPortrait({ lifeId, onDone }: { lifeId: string; onDone: (l: LifeView) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function go() {
+    setBusy(true); setError(null);
+    const res = await fetch(`/api/lives/${lifeId}/portrait`, { method: "POST" });
+    const json = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (!res.ok) { setError(json?.error?.message ?? "The portrait couldn't be drawn. Please try again."); return; }
+    onDone(json);
+    track("portrait_retried");
+  }
+  return (
+    <div className="glass mt-4 flex flex-col items-center gap-2 rounded-2xl p-4 text-center sm:flex-row sm:justify-between sm:text-left">
+      <p className="text-sm text-offwhite/75">{busy ? "Drawing your portrait… this takes up to a minute." : "Your portrait wasn't drawn yet."}</p>
+      <button className="btn-primary px-5 py-2 text-sm" disabled={busy} onClick={go}>{busy ? "Drawing…" : "✦ Create my portrait"}</button>
+      {error && <p className="w-full text-sm text-red-300">{error}</p>}
+    </div>
+  );
+}
+
 export interface PlusOffer { enabled: boolean; active: boolean; dossiersLeft: number }
 
 function PlusFeatured() {
@@ -119,7 +140,7 @@ function UnlockPanel({ lifeId, credits, plus }: { lifeId: string; credits: numbe
   );
 }
 
-export function Dossier({ initial, credits, hasEmail, plus }: { initial: LifeView; credits: number; hasEmail: boolean; plus: PlusOffer }) {
+export function Dossier({ initial, credits, hasEmail, plus, portraitsEnabled = false }: { initial: LifeView; credits: number; hasEmail: boolean; plus: PlusOffer; portraitsEnabled?: boolean }) {
   const router = useRouter();
   const search = useSearchParams();
   const [life, setLife] = useState(initial);
@@ -178,6 +199,7 @@ export function Dossier({ initial, credits, hasEmail, plus }: { initial: LifeVie
   // Placeholder portraits from the template image engine are SVGs; show the illustrated portrait instead.
   const hasAiPortrait = !!life.portraitUrl && !/\.svg($|\?)/.test(life.portraitUrl);
   const saveUnlocks = credits > 0 && !hasEmail;
+  const canRetryPortrait = portraitsEnabled && life.isOwner && life.premiumStatus === "ready" && !hasAiPortrait;
   const isNew = search.get("new") === "1";
 
   return (
@@ -198,6 +220,8 @@ export function Dossier({ initial, credits, hasEmail, plus }: { initial: LifeVie
           <p className={`mt-3 text-xl text-offwhite/85 ${isNew ? "reveal reveal-delay-2" : ""}`}>{id.characterName}</p>
         </div>
       </header>
+
+      {canRetryPortrait && <RetryPortrait lifeId={life.id} onDone={setLife} />}
 
       <IdentityFacts identity={id} />
 
