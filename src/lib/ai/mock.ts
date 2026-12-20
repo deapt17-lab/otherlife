@@ -97,7 +97,7 @@ function buildDossier(u: Universe, p: ProfileInput, id: FreeIdentity) {
     internalConflict: `${first} has always believed that ambition is a form of self-respect. Yet every step closer to the life they wanted took them a step further from the people who made it worth wanting. The central question of this life is whether that trade was ever necessary.`,
     lifePhilosophy: `${id.motto} The rest is choosing who you will be when no one is watching.`,
     philosophicalReflection: `Somewhere in ${u.name.toLowerCase()}, ${first} made different choices and became someone the present-day ${first} might barely recognise — or might recognise instantly. This life is fiction, but the question at its heart is not. Each of us carries the outlines of people we could have become: the one who left, the one who stayed, the one who said yes. We cannot live those lives. We can only notice which of their qualities we still carry, and decide which of them deserve a place in the life we actually have.`,
-    imagePrompt: `Cinematic portrait of ${id.characterName}, a ${lower(id.occupation)} in ${id.location}, ${id.year}, an adult in their ${p.ageRange.replace("-", " to ")}s, ${id.traits.slice(0, 2).map(lower).join(" and ")} expression, ${u.imageStyle}`,
+    imagePrompt: `Portrait of ${id.characterName}, a ${lower(id.occupation)} in ${id.location}, ${id.year}, an adult in their ${p.ageRange.replace("-", " to ")}s, ${id.traits.slice(0, 2).map(lower).join(" and ")} expression, ${u.imageStyle}`,
     initialScenario: {
       situation: `${id.year}, ${id.location}. ${id.pivotalDecision}`,
       choices: ["Protect those you love", "Reveal the truth", "Stay silent and watch", "Use the moment to rise"],

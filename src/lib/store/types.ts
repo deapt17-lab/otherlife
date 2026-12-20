@@ -99,6 +99,8 @@ export interface Repository {
   // binary storage
   putPhoto(path: string, data: Buffer, contentType: string): Promise<void>;
   getPhoto(path: string): Promise<{ data: Buffer; contentType: string } | null>;
+  /** A short-lived URL an outside service can fetch the photo from, or null if the store can't make one. */
+  getPhotoUrl(path: string, seconds: number): Promise<string | null>;
   deletePhoto(path: string): Promise<void>;
   /** Stores a portrait and returns a URL the browser can load. */
   putPortrait(path: string, data: Buffer, contentType: string): Promise<string>;

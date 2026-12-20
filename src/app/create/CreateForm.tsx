@@ -157,8 +157,8 @@ export function CreateForm({ photoEnabled = false }: { photoEnabled?: boolean })
             <input className="field" value={occupation} onChange={(e) => setOccupation(e.target.value)} maxLength={60} placeholder="What you do in this life" />
           </label>
           {photoEnabled && <div className="glass rounded-2xl p-5">
-            <p className="text-sm text-offwhite/80">Photo for your cinematic portrait <span className="text-offwhite/45">(optional, premium)</span></p>
-            <p className="mt-1 text-xs text-offwhite/50">Used only as a visual reference for your portrait, stored privately, and deleted once your portrait is made (or after 7 days). Never used to infer anything about you.</p>
+            <p className="text-sm text-offwhite/80">Make your portrait look like you <span className="text-offwhite/45">(optional, premium)</span></p>
+            <p className="mt-1 text-xs text-offwhite/50">Add a clear photo of your face and your anime portrait will be drawn to look like you. Used only for your portrait, stored privately, and deleted once it&apos;s made (or after 7 days). Never used to infer anything about you.</p>
             <input type="file" accept="image/jpeg,image/png,image/webp" className="mt-3 block w-full text-sm file:mr-4 file:rounded-full file:border-0 file:bg-cosmic file:px-4 file:py-2 file:text-white"
               onChange={async (e) => { const f = e.target.files?.[0]; setPhoto(f ? await downscale(f) : null); }} />
             {photo && (

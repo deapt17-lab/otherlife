@@ -225,6 +225,7 @@ export class MemoryRepository implements Repository {
     const b = this.s.blobs[`photos/${p}`];
     return b ? { data: Buffer.from(b.data, "base64"), contentType: b.contentType } : null;
   }
+  async getPhotoUrl() { return null; }
   async deletePhoto(p: string) { delete this.s.blobs[`photos/${p}`]; this.save(); }
   async putPortrait(p: string, data: Buffer, contentType: string) {
     this.s.blobs[`portraits/${p}`] = { data: data.toString("base64"), contentType }; this.save();

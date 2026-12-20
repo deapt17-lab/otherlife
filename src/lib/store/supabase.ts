@@ -187,6 +187,10 @@ export class SupabaseRepository implements Repository {
     if (r.error || !r.data) return null;
     return { data: Buffer.from(await r.data.arrayBuffer()), contentType: r.data.type || "image/jpeg" };
   }
+  async getPhotoUrl(path: string, seconds: number) {
+    const r = await this.db.storage.from("photos").createSignedUrl(path, seconds);
+    return r.error ? null : r.data.signedUrl;
+  }
   async deletePhoto(path: string) { await this.db.storage.from("photos").remove([path]); }
   async putPortrait(path: string, data: Buffer, contentType: string) {
     const r = await this.db.storage.from("portraits").upload(path, data, { contentType, upsert: true });

@@ -6,7 +6,7 @@ export interface PortraitRequest {
   universe: Universe;
   title: string;
   name: string;
-  /** Optional reference photo as a data URL, only passed with explicit consent. */
+  /** Optional reference photo (a short-lived URL or a data URL), only passed with explicit consent. */
   referenceImage?: string;
 }
 export interface PortraitResult { data: Buffer; contentType: string; model: string; costUsd: number }
@@ -41,22 +41,43 @@ export class MockImageProvider implements ImageProvider {
   }
 }
 
-/** fal.ai synchronous endpoint. Uses a reference-image model when a consented photo is supplied. */
+/** The house art style, added to every AI portrait so all worlds share one look. */
+export const ANIME_STYLE =
+  "high-quality anime illustration in the style of a modern anime film key visual, clean line art, cel shading with soft painterly lighting, " +
+  "expressive eyes, detailed atmospheric background, rich colour, head-and-shoulders portrait, no text, no watermark, no logo";
+
+/** Prompt for a portrait drawn from a description alone. */
+export function animePrompt(description: string): string {
+  return `Anime character portrait. ${description.trim().replace(/\.$/, "")}. Art style: ${ANIME_STYLE}.`;
+}
+
+/** Prompt for restyling the user's own photo, keeping their likeness. */
+export function animeFromPhotoPrompt(description: string): string {
+  return "Transform the person in this photo into an anime character portrait. Keep their face shape, facial features, " +
+    "hairstyle, hair colour and overall likeness clearly recognisable, so they would recognise themselves. " +
+    "Replace the clothing and background to match this character and scene: " +
+    `${description.trim().replace(/\.$/, "")}. Art style: ${ANIME_STYLE}.`;
+}
+
+/**
+ * fal.ai synchronous endpoints (https://fal.run/<model>). Without a photo the
+ * text-to-image model draws the character; with a consented photo the
+ * reference model (FLUX Kontext) restyles that photo into the character.
+ */
 export class FalImageProvider implements ImageProvider {
   readonly name = "fal";
-  constructor(private readonly key: string, private readonly model: string, private readonly referenceModel: string, private readonly cost: number) {
+  constructor(
+    private readonly key: string, private readonly model: string, private readonly referenceModel: string,
+    private readonly cost: number, private readonly referenceCost: number,
+  ) {
     if (!key) throw new Error("FAL_KEY is required when IMAGE_PROVIDER=fal");
   }
   async generatePortrait(req: PortraitRequest): Promise<PortraitResult> {
     const useRef = !!(req.referenceImage && this.referenceModel);
     const model = useRef ? this.referenceModel : this.model;
-    const body: Record<string, unknown> = {
-      prompt: req.prompt,
-      image_size: "portrait_4_3",
-      num_images: 1,
-      enable_safety_checker: true,
-    };
-    if (useRef) body.image_url = req.referenceImage;
+    const body: Record<string, unknown> = useRef
+      ? { prompt: animeFromPhotoPrompt(req.prompt), image_url: req.referenceImage, aspect_ratio: "3:4", num_images: 1, output_format: "jpeg", safety_tolerance: "2" }
+      : { prompt: animePrompt(req.prompt), image_size: "portrait_4_3", num_images: 1, enable_safety_checker: true };
     const res = await fetch(`https://fal.run/${model}`, {
       method: "POST",
       headers: { Authorization: `Key ${this.key}`, "Content-Type": "application/json" },
@@ -64,7 +85,8 @@ export class FalImageProvider implements ImageProvider {
       signal: AbortSignal.timeout(120_000),
     });
     if (!res.ok) throw new Error(`fal.ai error ${res.status}`);
-    const json = (await res.json()) as { images?: { url: string; content_type?: string }[] };
+    const json = (await res.json()) as { images?: { url: string; content_type?: string }[]; has_nsfw_concepts?: boolean[] };
+    if (json.has_nsfw_concepts?.[0]) throw new Error("fal.ai flagged the portrait as unsafe");
     const url = json.images?.[0]?.url;
     if (!url) throw new Error("fal.ai returned no image");
     const img = await fetch(url, { signal: AbortSignal.timeout(60_000) });
@@ -73,7 +95,7 @@ export class FalImageProvider implements ImageProvider {
       data: Buffer.from(await img.arrayBuffer()),
       contentType: img.headers.get("content-type") ?? json.images![0].content_type ?? "image/jpeg",
       model,
-      costUsd: this.cost,
+      costUsd: useRef ? this.referenceCost : this.cost,
     };
   }
 }
@@ -82,7 +104,7 @@ let cached: ImageProvider | undefined;
 export function getImageProvider(): ImageProvider {
   if (cached) return cached;
   cached = config.imageProvider() === "fal"
-    ? new FalImageProvider(config.falKey(), config.falModel(), config.falReferenceModel(), config.falCostPerImageUsd())
+    ? new FalImageProvider(config.falKey(), config.falModel(), config.falReferenceModel(), config.falCostPerImageUsd(), config.falReferenceCostUsd())
     : new MockImageProvider();
   return cached;
 }

@@ -85,7 +85,7 @@ Requirements:
 - definingDecisions: 3 decisions; title under 80 characters; description and consequence each 1–3 sentences under 400 characters.
 - internalConflict: one paragraph. lifePhilosophy: 1–3 sentences.
 - philosophicalReflection: 100–160 words, reflective, connecting this other life to the universal question of the paths we do not take, without claiming it is real. If the person named a path they never pursued, speak to it gently and directly.
-- imagePrompt: under 900 characters, a detailed cinematic portrait prompt of this character for an image model: appearance consistent with an adult in the stated age range, attire, setting, lighting. Do not specify ethnicity or skin tone. Style: ${u.imageStyle}.
+- imagePrompt: under 700 characters, a detailed description of a head-and-shoulders anime character portrait of this character for an image model: an adult in the stated age range, expression, attire, setting and lighting. Describe the scene, not an art style (the anime style is added separately). Do not specify ethnicity, skin tone or facial features. Setting cues: ${u.imageStyle}.
 - initialScenario: the opening situation of the character's interactive life (2–4 sentences, under 700 characters) and 4 short choices (each under 150 characters).`;
 }
 

@@ -11,6 +11,7 @@ export interface Universe {
   description: string;
   worldRules: string;
   narrativeStyle: string;
+  /** Scene, costume and palette for the portrait; the anime art style itself is added by the image provider. */
   imageStyle: string;
   /** Two CSS colours used for the universe's gradient art. */
   palette: [string, string];
@@ -43,7 +44,7 @@ export const UNIVERSES: Universe[] = [
       "Historically grounded Roman Empire (27 BC – 235 AD). Real places, customs, social classes (slaves, freedmen, plebeians, equites, senators). Real emperors may appear only as distant figures; the character is fictional. No magic.",
     narrativeStyle: "Grand, political, sensory. Echoes of Plutarch and prestige historical drama.",
     imageStyle:
-      "cinematic oil-painting realism, warm torchlight, marble columns, deep shadows, Roman attire, shallow depth of field, 85mm portrait",
+      "warm torchlight and golden sunset, marble columns and the Colosseum behind, Roman tunic and toga, amber and crimson palette",
     palette: ["#b8862f", "#5a1f1a"],
     glyph: "Ⅻ",
     stats: [
@@ -86,7 +87,7 @@ export const UNIVERSES: Universe[] = [
       "Plausible hard-ish science fiction set 2150–2250. Humanity spans Earth, the Moon, Mars and orbital habitats. Advanced AI, longevity treatments and climate restoration exist but have costs and politics. No aliens, no faster-than-light travel.",
     narrativeStyle: "Awe-struck, humane, quietly philosophical. Think literary science fiction rather than action.",
     imageStyle:
-      "cinematic science-fiction portrait, soft volumetric light, iridescent fabrics, orbital habitat window behind, teal and violet palette, 85mm, film grain",
+      "soft volumetric light, iridescent futuristic clothing, orbital city and ringed planet through a window behind, teal and violet palette",
     palette: ["#3aa7c9", "#3b1d79"],
     glyph: "∞",
     stats: [
@@ -129,7 +130,7 @@ export const UNIVERSES: Universe[] = [
       "The present-day real world. The character is the same age as the user but made different choices at key moments (a different city, a passion pursued, a risk taken). Grounded and realistic. Must not reference real private individuals.",
     narrativeStyle: "Intimate, bittersweet, literary realism. Like a quietly devastating indie film.",
     imageStyle:
-      "cinematic contemporary portrait, natural window light, 35mm film look, muted tones, shallow depth of field, editorial photography",
+      "golden-hour window light, modern everyday clothing, city skyline at dusk behind, soft pastel and deep blue palette, slice-of-life mood",
     palette: ["#c98a6b", "#1f3a5a"],
     glyph: "⟷",
     stats: [
@@ -172,7 +173,7 @@ export const UNIVERSES: Universe[] = [
       "Fictional near-future society run by 'The Index', an algorithm that scores every citizen. Memories can be traded, dissent is quietly erased, a resistance exists. Tense and morally grey but not gratuitously violent.",
     narrativeStyle: "Tense, noir, morally complex. Orwell meets modern prestige television.",
     imageStyle:
-      "cinematic dystopian portrait, cold neon rim light, rain, brutalist architecture, desaturated with red accents, anamorphic lens, film grain",
+      "cold neon rim light, rain, brutalist megacity behind, dark utilitarian clothing, desaturated with red neon accents, cyberpunk mood",
     palette: ["#c2233c", "#141a2a"],
     glyph: "◎",
     stats: [
@@ -215,7 +216,7 @@ export const UNIVERSES: Universe[] = [
       "Original high-fantasy world (no existing franchise, places or characters). Feudal kingdoms, guilds and temples. Magic is real but rare, costly and feared; dragons are few, old and intelligent. Politics and loyalty matter as much as swords. Not gratuitously violent.",
     narrativeStyle: "Epic, mythic and intimate at once. Like a beloved fantasy saga told from inside one life.",
     imageStyle:
-      "cinematic high-fantasy portrait, candlelit stone hall, embroidered cloak, soft magical glow, painterly realism, emerald and gold palette, 85mm, film grain",
+      "embroidered cloak, soft magical glow and drifting embers, castle on a cliff and a dragon in the sky behind, emerald and gold palette, epic fantasy mood",
     palette: ["#2f9e6b", "#1a1440"],
     glyph: "✶",
     stats: [
@@ -248,7 +249,7 @@ export const UNIVERSES: Universe[] = [
       "Historically grounded London, 1870–1899. Real places, class divisions, industry, science and social reform. Real public figures may appear only distantly; the character is fictional. No magic or supernatural events. No existing fictional characters.",
     narrativeStyle: "Atmospheric, witty and suspenseful. Like a gaslit literary mystery with a sharp heart.",
     imageStyle:
-      "cinematic Victorian portrait, gaslight and fog, dark wool coat and high collar, brass details, sepia and teal grade, 85mm, film grain",
+      "gaslight and fog, dark wool coat and high collar, brass details, foggy London rooftops and a clock tower behind, sepia and teal palette",
     palette: ["#c9a25a", "#1d2d35"],
     glyph: "⚙",
     stats: [
@@ -281,7 +282,7 @@ export const UNIVERSES: Universe[] = [
       "Historically grounded Caribbean and Atlantic, 1700–1730. Real ports, empires, trade and naval politics; real pirates may appear only as distant figures. The character is fictional. No curses, monsters or magic. Danger is real but not gratuitously violent.",
     narrativeStyle: "Swashbuckling, sun-scorched and bittersweet. Freedom, loyalty and the cost of both.",
     imageStyle:
-      "cinematic golden-age-of-sail portrait, sunset over the Caribbean, weathered coat and tricorn, salt spray, warm amber and turquoise palette, 85mm, film grain",
+      "weathered captain's coat and tricorn hat, salt spray, a tall sailing ship and Caribbean sunset behind, warm amber and turquoise palette, adventurous mood",
     palette: ["#e0913a", "#0f4c5c"],
     glyph: "⚓",
     stats: [
@@ -314,7 +315,7 @@ export const UNIVERSES: Universe[] = [
       "Historically grounded Edo-period Japan (1603–1800). Real places, the class system (samurai, farmers, artisans, merchants), the shogunate and domain politics. Real historical figures may appear only distantly; the character is fictional. No magic, spirits or ninja fantasy. Respectful of the culture.",
     narrativeStyle: "Restrained, poetic and tense. Quiet scenes heavy with meaning, like classic Japanese cinema.",
     imageStyle:
-      "cinematic Edo-period portrait, paper lantern light, layered silk kimono, cherry blossom or castle silhouette, ink-wash softness, crimson and indigo palette, 85mm, film grain",
+      "paper lantern light, layered silk kimono, cherry blossoms and a Japanese castle behind, crimson and indigo palette, serene mood",
     palette: ["#d1495b", "#1b1e3d"],
     glyph: "⛩",
     stats: [

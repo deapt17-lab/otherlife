@@ -46,8 +46,9 @@ export const config = {
   imageProvider: () => str("IMAGE_PROVIDER", "mock") as "mock" | "fal",
   falKey: () => str("FAL_KEY"),
   falModel: () => str("FAL_MODEL", "fal-ai/flux/dev"),
-  falReferenceModel: () => str("FAL_REFERENCE_MODEL"),
+  falReferenceModel: () => str("FAL_REFERENCE_MODEL", "fal-ai/flux-pro/kontext"),
   falCostPerImageUsd: () => num("FAL_COST_PER_IMAGE_USD", 0.03),
+  falReferenceCostUsd: () => num("FAL_REFERENCE_COST_USD", 0.04),
 
   paymentsProvider: () => str("PAYMENTS_PROVIDER", "mock") as "mock" | "stripe",
   stripeSecretKey: () => str("STRIPE_SECRET_KEY"),

@@ -169,8 +169,12 @@ export async function generatePremium(lifeId: string, userId: string): Promise<L
   try {
     let referenceImage: string | undefined;
     if (profileRec?.photo_path && profileRec.consent_status === "photo_consented") {
-      const photo = await repo.getPhoto(profileRec.photo_path);
-      if (photo) referenceImage = `data:${photo.contentType};base64,${photo.data.toString("base64")}`;
+      // Prefer a 10-minute signed link; fall back to inline data (photos are downscaled to 768px).
+      referenceImage = (await repo.getPhotoUrl(profileRec.photo_path, 600)) ?? undefined;
+      if (!referenceImage) {
+        const photo = await repo.getPhoto(profileRec.photo_path);
+        if (photo) referenceImage = `data:${photo.contentType};base64,${photo.data.toString("base64")}`;
+      }
     }
     const portrait = await images.generatePortrait({
       prompt: dossier.imagePrompt, universe, title: life.character_title, name: life.character_name, referenceImage,

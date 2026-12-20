@@ -9,9 +9,9 @@ export default function Privacy() {
       <h2 className="font-display text-2xl text-offwhite">How it is used</h2>
       <p>Your answers are sent to our AI providers solely to write your fictional story. We do not use them to infer sensitive characteristics, and we never present results as predictions or assessments.</p>
       <h2 className="font-display text-2xl text-offwhite">Photos</h2>
-      <p>Photos are uploaded only with your explicit consent, stored privately, used only as a visual reference for your portrait, and deleted as soon as the portrait is created — or automatically after 7 days if it never is.</p>
+      <p>Photos are uploaded only with your explicit consent, stored privately, used only as a visual reference for your portrait, and deleted as soon as the portrait is created — or automatically after 7 days if it never is. To create the portrait, the photo is sent through a short-lived private link to our image-generation provider, fal.ai, which processes it only to produce your portrait.</p>
       <h2 className="font-display text-2xl text-offwhite">Payments</h2>
-      <p>Payments are processed by Stripe. We never see or store your card details.</p>
+      <p>Payments are processed by Stripe. We never see or store your card details. Stories are written by Anthropic&apos;s Claude AI and portraits are drawn by fal.ai; these providers receive only what is needed to create your content.</p>
       <h2 className="font-display text-2xl text-offwhite">Your choices</h2>
       <p>You can delete all your lives, answers and photos at any time from My lives. Purchase records are retained without personal details where required for tax and accounting.</p>
       <h2 className="font-display text-2xl text-offwhite">Analytics & cookies</h2>
