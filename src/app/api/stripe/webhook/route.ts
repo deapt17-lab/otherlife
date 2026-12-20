@@ -41,11 +41,12 @@ export async function POST(req: Request) {
           }
           break;
         }
-        if (s.payment_status !== "paid") break;
+        if (s.payment_status !== "paid" && s.payment_status !== "no_payment_required") break;
         const result = await fulfillCheckout({
           sessionId: s.id,
           paymentId: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id ?? null,
           amountTotal: s.amount_total ?? 0,
+          amountSubtotal: s.amount_subtotal ?? s.amount_total ?? 0,
           currency: s.currency ?? "",
         });
         if (result.status === "amount_mismatch" || result.status === "unknown_session") {

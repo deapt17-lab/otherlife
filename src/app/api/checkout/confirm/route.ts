@@ -22,7 +22,7 @@ export async function POST(req: Request) {
 
     const s = await getPaymentProvider().retrieveSession(sessionId);
     if (!s || !s.paid) return NextResponse.json({ status: "pending" });
-    const r = await fulfillCheckout({ sessionId, paymentId: s.paymentId, amountTotal: s.amountTotal, currency: s.currency });
+    const r = await fulfillCheckout({ sessionId, paymentId: s.paymentId, amountTotal: s.amountTotal, amountSubtotal: s.amountSubtotal, currency: s.currency });
     return NextResponse.json({ status: r.status === "fulfilled" || r.status === "already_processed" ? "paid" : r.status });
   } catch (e) {
     return handleRouteError(e);

@@ -16,6 +16,8 @@ export async function fulfillCheckout(input: {
   sessionId: string;
   paymentId: string | null;
   amountTotal: number;
+  /** Price before any discount (promotion codes). Defaults to amountTotal. */
+  amountSubtotal?: number;
   currency: string;
 }): Promise<FulfillResult> {
   const repo = getRepository();
@@ -23,7 +25,10 @@ export async function fulfillCheckout(input: {
   if (!purchase) return { status: "unknown_session" };
   if (purchase.status !== "pending") return { status: "already_processed", lifeId: purchase.life_id };
 
-  if (purchase.amount !== input.amountTotal || purchase.currency.toLowerCase() !== input.currency.toLowerCase()) {
+  // The undiscounted price must match what we charged for; a Stripe promotion code may lower the total paid.
+  const subtotal = input.amountSubtotal ?? input.amountTotal;
+  if (purchase.amount !== subtotal || input.amountTotal < 0 || input.amountTotal > subtotal
+    || purchase.currency.toLowerCase() !== input.currency.toLowerCase()) {
     await repo.setPurchaseStatus(input.sessionId, "failed");
     return { status: "amount_mismatch" };
   }

@@ -13,7 +13,7 @@ export interface CheckoutInput {
 }
 export interface CheckoutSession { sessionId: string; url: string }
 export interface CompletedSession {
-  sessionId: string; paymentId: string | null; amountTotal: number; currency: string; paid: boolean;
+  sessionId: string; paymentId: string | null; amountTotal: number; amountSubtotal?: number; currency: string; paid: boolean;
   /** The email the buyer entered at checkout. */
   email?: string | null;
 }
@@ -99,6 +99,7 @@ export class StripePaymentProvider implements PaymentProvider {
         },
       }],
       customer_email: email ?? undefined,
+      allow_promotion_codes: true,
       client_reference_id: lifeId,
       metadata: { lifeId, userId, product: product.id },
       success_url: `${appUrl}/life/${lifeId}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
@@ -128,8 +129,10 @@ export class StripePaymentProvider implements PaymentProvider {
       sessionId: s.id,
       paymentId: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id ?? null,
       amountTotal: s.amount_total ?? 0,
+      amountSubtotal: s.amount_subtotal ?? s.amount_total ?? 0,
       currency: s.currency ?? "",
-      paid: s.payment_status === "paid",
+      // A 100%-off promotion code completes with "no_payment_required".
+      paid: s.payment_status === "paid" || s.payment_status === "no_payment_required",
       email: s.customer_details?.email ?? s.customer_email ?? null,
     };
   }

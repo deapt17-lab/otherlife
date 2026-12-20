@@ -34,6 +34,19 @@ describe("fulfilment", () => {
     expect((await repo.getLife(life.id))?.premium_status).toBe("locked");
   });
 
+  it("accepts a promotion-code discount, even to zero, when the full price matches", async () => {
+    const { life } = await pending();
+    const r = await fulfillCheckout({ sessionId: "cs_test_abc", paymentId: null, amountTotal: 0, amountSubtotal: 999, currency: "aud" });
+    expect(r.status).toBe("fulfilled");
+    expect((await repo.getLife(life.id))?.premium_status).toBe("paid");
+  });
+
+  it("rejects a discounted session whose full price doesn't match", async () => {
+    const { life } = await pending();
+    expect((await fulfillCheckout({ sessionId: "cs_test_abc", paymentId: null, amountTotal: 0, amountSubtotal: 500, currency: "aud" })).status).toBe("amount_mismatch");
+    expect((await repo.getLife(life.id))?.premium_status).toBe("locked");
+  });
+
   it("ignores unknown sessions", async () => {
     expect((await fulfillCheckout({ sessionId: "cs_test_unknown", paymentId: null, amountTotal: 999, currency: "aud" })).status).toBe("unknown_session");
   });
