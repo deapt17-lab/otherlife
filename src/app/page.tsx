@@ -19,6 +19,10 @@ const ONE_PERSON: { universeId: string; title: string; name: string; meta: strin
   { universeId: "distant-future", title: "The Cartographer of the Dark", name: "Daniel Halden-Rao", meta: "Deep-space navigator · 2311", motto: "Every map is a promise to come back." },
   { universeId: "parallel-present", title: "The Composer Who Stayed", name: "Daniel Mercer", meta: "Film composer · Lisbon · now", motto: "Play it as if no one is keeping score." },
   { universeId: "dystopia", title: "The Quiet Saboteur", name: "Daniel Kestrel", meta: "Index auditor · Year 41", motto: "They can score my choices, not my reasons." },
+  { universeId: "victorian-london", title: "The Engineer of Fog", name: "Daniel Ashcombe", meta: "Inventor · London · 1887", motto: "Progress waits for no one." },
+  { universeId: "age-of-pirates", title: "The Captain Without a Flag", name: "Daniel Drayke", meta: "Privateer captain · 1718", motto: "Every crew is a kingdom." },
+  { universeId: "feudal-japan", title: "The Castle Builder", name: "Daniel Kuroda", meta: "Master builder · Kanazawa · 1673", motto: "Patience is a sharper blade." },
+  { universeId: "elder-realm", title: "The Spellwright of Highmere", name: "Daniel Thornvale", meta: "Royal spellwright · Year 412", motto: "Every spell is paid for." },
 ];
 
 export default function Home() {
@@ -70,11 +74,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* One person, four lives */}
+      {/* One person, many lives */}
       <section className="mx-auto max-w-6xl px-5 py-16">
-        <p className="eyebrow">One person. Four lives.</p>
+        <p className="eyebrow">One person. Many lives.</p>
         <h2 className="mt-3 font-display text-4xl sm:text-5xl">Same Daniel. Different choices.</h2>
-        <p className="mt-3 max-w-2xl text-offwhite/65">Daniel told us he never pursued architecture or music, and that he’d choose power over love. Here is who he became, four times over.</p>
+        <p className="mt-3 max-w-2xl text-offwhite/65">Daniel told us he never pursued architecture or music, and that he’d choose power over love. Here is who he became in every world.</p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {ONE_PERSON.map((c) => (
             <article key={c.universeId} className="group overflow-hidden rounded-3xl border border-lavender/15 bg-navy/40">
