@@ -1,18 +1,13 @@
 import Link from "next/link";
-import { CharacterPortrait, type Hair } from "@/components/art/CharacterPortrait";
+import { CharacterPortrait } from "@/components/art/CharacterPortrait";
 import { UniverseScene } from "@/components/art/UniverseScene";
 import { UniverseCard } from "@/components/UniverseCard";
+import { HeroCta, HeroWorlds } from "@/components/HeroWorlds";
 import { EXAMPLE_DOSSIER, EXAMPLE_IDENTITY } from "@/lib/example";
 import { PRODUCTS, formatPrice } from "@/lib/payments/products";
 import { UNIVERSES } from "@/lib/universes";
 import { config } from "@/lib/env";
 import { PLANS, PLUS_FEATURES } from "@/lib/subscriptions/plans";
-
-const HERO_CHARACTERS: { universeId: string; hair: Hair; title: string; name: string; meta: string; style: React.CSSProperties; delay: string }[] = [
-  { universeId: "distant-future", hair: "long", title: "The Gardener of Mars", name: "Priya Halden", meta: "2186 · Olympus Terrace", style: { left: "0%", top: "12%", rotate: "-7deg" }, delay: "0s" },
-  { universeId: "dystopia", hair: "bun", title: "The Ghost in the Index", name: "Sam Kade", meta: "Year 41 · Sector 7", style: { right: "0%", top: "4%", rotate: "6deg" }, delay: "1.2s" },
-  { universeId: "ancient-rome", hair: "short", title: "The Architect of Power", name: "Daniel Aurelius", meta: "172 AD · Danube frontier", style: { left: "22%", top: "30%", rotate: "-1deg", zIndex: 2 }, delay: "0.6s" },
-];
 
 const ONE_PERSON: { universeId: string; title: string; name: string; meta: string; motto: string }[] = [
   { universeId: "ancient-rome", title: "The Architect of Power", name: "Daniel Aurelius", meta: "Imperial engineer · 172 AD", motto: "Build the wall, and you decide who stands inside it." },
@@ -39,38 +34,31 @@ export default function Home() {
           <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_30%_45%,rgba(8,11,20,0.75),transparent)]" />
         </div>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-20 pt-14 sm:pt-24 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="text-center lg:text-left">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-16 pt-8 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+          <div className="min-w-0 text-center lg:text-left">
             <p className="eyebrow reveal">Somewhere, another version of you exists</p>
-            <h1 className="reveal reveal-delay-1 mt-6 font-display text-5xl leading-[1.02] sm:text-7xl xl:text-[5.4rem]">
-              <span className="text-gradient">What if you lived</span>
+            <h1 className="reveal reveal-delay-1 mt-4 font-display text-[2.6rem] leading-[1.02] sm:text-7xl xl:text-[5.2rem]">
+              <span className="text-gradient">Another you</span>
               <br />
-              <span className="italic">another life?</span>
+              <span className="italic">is already living.</span>
             </h1>
+
+            {/* The anime portrait, shown straight away on phones */}
+            <PortraitCard className="reveal reveal-delay-2 mx-auto mt-6 max-w-md lg:hidden" />
+
             <p className="reveal reveal-delay-2 mx-auto mt-6 max-w-xl text-lg text-offwhite/80 lg:mx-0">
-              A Roman engineer. A navigator between stars. The artist you almost became. Meet the version of you who made different choices.
+              Pick a world, answer a few questions, and meet the version of you who made different choices, drawn as an anime portrait.
             </p>
-            <div className="reveal reveal-delay-3 mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-              <Link href="/universes" className="btn-primary text-lg">Discover My Otherlife</Link>
-              <Link href="/universes?surprise=1" className="btn-ghost text-lg">✦ Let the universe choose</Link>
+            <div className="reveal reveal-delay-3"><HeroCta /></div>
+            <p className="reveal reveal-delay-3 mt-4 text-sm text-offwhite/55">
+              Free · no account needed · <Link href="/example" className="text-lavender underline-offset-4 hover:underline">see a full example</Link>
+            </p>
+            <div className="reveal reveal-delay-4">
+              <HeroWorlds worlds={UNIVERSES.map((u) => ({ id: u.id, name: u.name.replace(/^The /, "") }))} />
             </div>
-            <p className="reveal reveal-delay-4 mt-5 text-sm text-offwhite/55">
-              Free · under 60 seconds · no account needed · <Link href="/example" className="text-lavender underline-offset-4 hover:underline">see a full example</Link>
-            </p>
           </div>
 
-          <div aria-hidden className="relative mx-auto h-[400px] w-full max-w-[440px] sm:h-[460px]">
-            {HERO_CHARACTERS.map((c) => (
-              <figure key={c.name} className="float-card absolute w-[58%] overflow-hidden rounded-3xl border border-white/15 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]" style={{ ...c.style, animationDelay: c.delay }}>
-                <CharacterPortrait universeId={c.universeId} hair={c.hair} className="aspect-[4/5] w-full" />
-                <figcaption className="absolute inset-x-0 bottom-0 p-4">
-                  <p className="text-[0.6rem] uppercase tracking-[0.25em] text-lavender">{c.meta}</p>
-                  <p className="mt-1 font-display text-xl leading-tight">{c.title}</p>
-                  <p className="text-xs text-offwhite/70">{c.name}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+          <PortraitCard className="reveal reveal-delay-2 hidden lg:block" />
         </div>
       </section>
 
@@ -210,5 +198,20 @@ export default function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+/** A real anime portrait from a finished dossier, so visitors see the result before they start. */
+function PortraitCard({ className = "" }: { className?: string }) {
+  return (
+    <figure className={`relative overflow-hidden rounded-3xl border border-lavender/25 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/home/portrait-pirate.jpg" alt="Anime portrait of an alternate self as a merchant captain in Port Royal, 1718" className="aspect-[1056/748] w-full object-cover" />
+      <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-4 pt-12 text-left">
+        <p className="text-[0.6rem] uppercase tracking-[0.25em] text-lavender">The Age of Pirates · 1718</p>
+        <p className="mt-1 font-display text-2xl leading-tight">The Ledger of Port Royal</p>
+        <p className="text-xs text-offwhite/70">An anime portrait from a real dossier</p>
+      </figcaption>
+    </figure>
   );
 }
