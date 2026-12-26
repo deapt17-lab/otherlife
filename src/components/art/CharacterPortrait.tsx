@@ -32,6 +32,7 @@ const RIM: Record<string, [string, string]> = {
   "victorian-london": ["#ffd98a", "#9fc7c9"],
   "age-of-pirates": ["#ffc161", "#5fd3d8"],
   "feudal-japan": ["#ff6b7a", "#ffc8d6"],
+  "anime-realm": ["#ff7ac0", "#ffd36b"],
 };
 
 function Figure({ hair }: { hair: Hair }) {
@@ -161,6 +162,20 @@ function Accessories({ universeId, id }: { universeId: string; id: string }) {
           </g>
           <path d="M236 128 L270 96" stroke="#ffd36b" strokeWidth="3" />
           <circle cx="272" cy="94" r="6" fill="#d1495b" stroke="#ffd36b" strokeWidth="1.5" />
+        </g>
+      );
+    case "anime-realm":
+      return (
+        <g>
+          <path d="M40 500 C50 420 110 376 160 364 L200 430 L240 364 C290 376 350 420 360 500 Z" fill="#241446" stroke="#ff7ac0" strokeOpacity="0.4" strokeWidth="2" />
+          <path d="M150 372 C190 392 230 392 268 370 C300 380 330 360 352 330 C330 372 296 396 262 404 C226 414 178 410 150 392 Z" fill="#ff5fa2" />
+          <path d="M268 370 C300 380 330 360 352 330" stroke="#ffd36b" strokeWidth="2" fill="none" />
+          <g stroke="#ffd36b" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round">
+            <path d="M96 300 L70 280" /><path d="M92 250 L62 244" /><path d="M304 300 L330 280" /><path d="M308 250 L338 244" />
+          </g>
+          <g fill="#ffb7d4">
+            {[[84, 420], [316, 410], [110, 470], [300, 468]].map(([cx, cy], i) => <ellipse key={i} cx={cx} cy={cy} rx="5" ry="2.6" opacity="0.85" />)}
+          </g>
         </g>
       );
     default:

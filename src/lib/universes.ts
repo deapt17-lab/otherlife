@@ -336,6 +336,40 @@ export const UNIVERSES: Universe[] = [
         "Your lord orders you to betray a friend accused of plotting against the shogunate. Obey, warn your friend, or find a third path that risks everything?",
     },
   },
+  {
+    id: "anime-realm",
+    name: "The Anime Realm",
+    shortName: "Anime",
+    tagline: "Every legend starts with someone ordinary.",
+    era: "An anime life",
+    description:
+      "A hidden ninja clan, an elite magic academy, the cockpit of a giant mecha, a café where strange things happen. Discover which anime life would have been yours.",
+    worldRules:
+      "An original anime-style world built from classic anime genres, never from any existing series. Choose the ONE life that best fits the person's answers: a chosen hero with a hidden power and a rival; a shadow ninja of a secret clan; a prodigy at an elite magic academy; a mecha pilot in a war among the stars; someone reborn into a fantasy world with a second chance; a spirit hunter protecting a cursed city; the owner of a small-town café full of quiet magic and found family; or a captain of a sky-ship crew among floating islands. Use only invented names, places, schools, clans and techniques. Never use or imitate the characters, names, places, techniques, catchphrases or plots of any real anime, manga or game. Classic anime feelings are welcome: training arcs, rivals who become friends, found family, power that costs something. Not gratuitously violent.",
+    narrativeStyle:
+      "Like the first arc of a beloved anime series: vivid, heartfelt and full of momentum, with big emotions, a rival, a turning point and a quiet moment that hits hard.",
+    imageStyle:
+      "dynamic heroic pose, glowing energy aura and drifting cherry blossoms, an outfit that fits their anime role, dramatic sunset sky with floating islands behind, vivid pink, violet and gold palette, iconic anime protagonist mood",
+    palette: ["#ff5fa2", "#2b1b6b"],
+    glyph: "❀",
+    stats: [
+      { key: "power", label: "Power", description: "Your strength, and the techniques you've fought to master" },
+      { key: "bonds", label: "Bonds", description: "Your friends, your rivals and the family you found" },
+      { key: "resolve", label: "Resolve", description: "How far you'll go when everything is on the line" },
+      { key: "legend", label: "Legend", description: "The name the world whispers when you walk past" },
+    ],
+    mock: {
+      years: ["The Spring of the Grand Tournament", "Year 7 of the Starfall Era", "The Summer the Gate Opened"],
+      locations: ["Sakuragawa Academy", "The Floating Isles of Aster", "Neo-Kyoto, Ward 9", "The Kurogane District", "Tsukishiro, a town by the sea"],
+      surnames: ["Amano", "Kurose", "Hoshino", "Shirogane", "Tachibana"],
+      occupations: ["First-year student at an elite magic academy", "Test pilot of an experimental mecha", "Spirit hunter of the night patrol", "Shadow of a hidden clan", "Captain of a sky-ship crew", "Owner of a little café where strange things happen"],
+      positions: ["Underestimated by everyone", "The rival everyone fears", "Carrying a power they don't understand", "Reborn in a world they don't know"],
+      titles: ["The One Who Wasn't Chosen", "The Last Pilot of Squadron Zero", "The Café at the Edge of Magic", "The Shadow Who Kept Her Promise"],
+      mottos: ["I'm not done yet.", "Power means nothing without someone to protect.", "Even a small light can cut through the dark."],
+      dilemma:
+        "Your rival offers to teach you the forbidden technique that could win the final battle, but using it will erase your memories of the people you're fighting for. Do you take it?",
+    },
+  },
 ];
 
 export function getUniverse(id: string): Universe | undefined {

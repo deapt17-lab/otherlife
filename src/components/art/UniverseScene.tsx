@@ -523,6 +523,60 @@ function Japan({ id }: { id: string }) {
   );
 }
 
+function Anime({ id }: { id: string }) {
+  const r = rng(2025);
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1d1450" />
+          <stop offset="0.5" stopColor="#8a3c8f" />
+          <stop offset="1" stopColor="#ffb38a" />
+        </linearGradient>
+        <radialGradient id={`${id}-sun`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fff3c4" />
+          <stop offset="0.6" stopColor="#ffc46b" />
+          <stop offset="1" stopColor="#ff7aa8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width={W} height={H} fill={`url(#${id}-sky)`} />
+      {/* speed lines radiating from the sun */}
+      <g stroke="#fff2d6" strokeOpacity="0.16" strokeWidth="3">
+        {Array.from({ length: 36 }, (_, i) => {
+          const a = (i / 36) * Math.PI * 2;
+          return <line key={i} x1={400 + Math.cos(a) * 110} y1={250 + Math.sin(a) * 110} x2={400 + Math.cos(a) * 700} y2={250 + Math.sin(a) * 700} />;
+        })}
+      </g>
+      <circle cx="400" cy="250" r="150" fill={`url(#${id}-sun)`} />
+      <circle cx="400" cy="250" r="78" fill="#fff0c8" opacity="0.9" />
+      {/* floating islands */}
+      <g fill="#2a1747">
+        <path d="M70 190 C110 176 170 178 200 192 C186 214 160 236 134 244 C112 232 86 212 70 190 Z" />
+        <path d="M610 140 C650 128 718 130 748 146 C734 168 704 188 680 194 C656 182 626 162 610 140 Z" />
+        <path d="M560 300 C584 292 620 293 638 302 C628 316 612 326 598 330 C584 322 570 312 560 300 Z" opacity="0.8" />
+      </g>
+      <g fill="#3b2160">
+        <rect x="120" y="160" width="6" height="32" /><path d="M108 164 L123 140 L138 164 Z" />
+        <rect x="680" y="112" width="6" height="34" /><path d="M668 116 L683 92 L698 116 Z" />
+      </g>
+      {/* skyline with a pagoda and a tower */}
+      <g fill="#120a26">
+        <path d="M0 420 L0 370 L40 370 L40 340 L70 340 L70 380 L110 380 L110 330 L150 330 L150 390 L200 390 L200 360 L230 360 L230 400 L800 400 L800 420 Z" />
+        <g transform="translate(520 300)">
+          <rect x="30" y="70" width="60" height="40" />
+          <path d="M10 72 L110 72 L92 60 L28 60 Z" /><rect x="40" y="36" width="40" height="26" />
+          <path d="M24 38 L96 38 L82 26 L38 26 Z" /><path d="M56 26 L60 6 L64 26 Z" />
+        </g>
+        <rect x="660" y="250" width="16" height="150" /><path d="M652 250 L668 196 L684 250 Z" />
+      </g>
+      <g fill="#ffb7d4">
+        {Array.from({ length: 30 }, (_, i) => <ellipse key={i} cx={r() * W} cy={60 + r() * 380} rx="3.2" ry="1.7" transform={`rotate(${r() * 180})`} opacity={0.45 + r() * 0.5} />)}
+      </g>
+      <path d="M0 440 C160 426 320 452 480 438 S720 430 800 444 V500 H0 Z" fill="#0b0618" />
+    </>
+  );
+}
+
 const SCENES: Record<string, (p: { id: string }) => React.ReactElement> = {
   "ancient-rome": Rome,
   "distant-future": Future,
@@ -532,6 +586,7 @@ const SCENES: Record<string, (p: { id: string }) => React.ReactElement> = {
   "victorian-london": London,
   "age-of-pirates": Pirates,
   "feudal-japan": Japan,
+  "anime-realm": Anime,
 };
 
 export function UniverseScene({ universeId, className = "", grain = true }: { universeId: string; className?: string; grain?: boolean }) {

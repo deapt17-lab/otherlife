@@ -86,7 +86,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-5 py-16">
         <div className="grid gap-5 sm:grid-cols-3">
           {[
-            ["I", "Choose a world", "Pick from eight worlds, or let the universe choose for you."],
+            ["I", "Choose a world", "Pick from nine worlds, or let the universe choose for you."],
             ["II", "Tell us who you are", "Your name, what you love, and the path you never took. About a minute."],
             ["III", "Meet your other self", "A cinematic identity in seconds, ready to share. Unlock the full life story if it grips you."],
           ].map(([n, t, d]) => (
